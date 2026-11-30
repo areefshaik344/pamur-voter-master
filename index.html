@@ -492,6 +492,11 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
 .cfam-rmbtn{background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0 4px}
 .cfam-rmbtn:hover{color:#ef4444}
 
+
+.cchipV{background:#f3e8ff!important;color:#7e22ce!important;border-color:#d8b4fe!important}
+.cchipV.on{background:#7e22ce!important;color:#fff!important;border-color:#7e22ce!important}
+.cm-v{color:#7e22ce;background:#f3e8ff}
+
 </style>
 </head>
 <body>
@@ -1071,6 +1076,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     ["all","All"],
     ["Muslim","Muslim"],
     ["Arya Maratha","Arya Maratha"],
+    ["Vysya","Vysya"],
     ["Hindu","Hindu"],
     ["Christian","Christian"],
     ["Other","Other"],
@@ -1099,7 +1105,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     if (!box) return;
     if (fmode !== 0 || !IDX){ box.innerHTML = ""; return; }
     var c = casteCounts();
-    var ids = { all:"cchipAll", Muslim:"cchipM", "Arya Maratha":"cchipAM", Hindu:"cchipH", Christian:"cchipC", Other:"cchipO", unassigned:"cchipU" };
+    var ids = { all:"cchipAll", Muslim:"cchipM", "Arya Maratha":"cchipAM", Vysya:"cchipV", Hindu:"cchipH", Christian:"cchipC", Other:"cchipO", unassigned:"cchipU" };
     box.innerHTML = "";
     CCHIPS.forEach(function(pair){
       var v = pair[0], b = document.createElement("button");
@@ -2690,10 +2696,10 @@ if ($("slipimgbtn")) {
 
     var matrix = {};
     WARDS.forEach(function(w){
-      matrix[w] = { total: 0, Muslim: 0, "Arya Maratha": 0, Hindu: 0, Christian: 0, Other: 0, unassigned: 0 };
+      matrix[w] = { total: 0, Muslim: 0, "Arya Maratha": 0, Vysya: 0, Hindu: 0, Christian: 0, Other: 0, unassigned: 0 };
     });
 
-    var totals = { total: 0, Muslim: 0, "Arya Maratha": 0, Hindu: 0, Christian: 0, Other: 0, unassigned: 0 };
+    var totals = { total: 0, Muslim: 0, "Arya Maratha": 0, Vysya: 0, Hindu: 0, Christian: 0, Other: 0, unassigned: 0 };
 
     for (var i = 0; i < IDX.length; i++){
       var rec = IDX[i];
@@ -2718,6 +2724,7 @@ if ($("slipimgbtn")) {
     // 1. Executive Summary KPI Metric Cards
     var mPct = totals.total ? ((totals.Muslim / totals.total) * 100).toFixed(1) : "0";
     var amPct = totals.total ? ((totals["Arya Maratha"] / totals.total) * 100).toFixed(1) : "0";
+    var vPct = totals.total ? ((totals.Vysya / totals.total) * 100).toFixed(1) : "0";
     var hPct = totals.total ? (((totals.Hindu + totals.Other + totals.Christian) / totals.total) * 100).toFixed(1) : "0";
 
     var kpiWrap = document.createElement("div");
@@ -2732,6 +2739,11 @@ if ($("slipimgbtn")) {
         '<div class="caste-kpi-title">🟠 ఆర్య మరాఠా</div>' +
         '<div class="caste-kpi-val">' + totals["Arya Maratha"].toLocaleString("en-IN") + '</div>' +
         '<div class="caste-kpi-sub">' + amPct + '% constituency share</div>' +
+      '</div>' +
+      '<div class="caste-kpi-card" style="--kpi-c:#7e22ce">' +
+        '<div class="caste-kpi-title">🟣 వైశ్య (Vysya)</div>' +
+        '<div class="caste-kpi-val">' + totals.Vysya.toLocaleString("en-IN") + '</div>' +
+        '<div class="caste-kpi-sub">' + vPct + '% constituency share</div>' +
       '</div>' +
       '<div class="caste-kpi-card" style="--kpi-c:#854d0e">' +
         '<div class="caste-kpi-title">🟡 హిందూ / ఇతర</div>' +
@@ -2753,6 +2765,7 @@ if ($("slipimgbtn")) {
       ["all", "📊 పూర్తి మ్యాట్రిక్స్ (" + totals.total.toLocaleString("en-IN") + ")"],
       ["Muslim", "🟢 Muslim (" + totals.Muslim.toLocaleString("en-IN") + ")"],
       ["Arya Maratha", "🟠 Arya Maratha (" + totals["Arya Maratha"].toLocaleString("en-IN") + ")"],
+      ["Vysya", "🟣 Vysya (" + totals.Vysya.toLocaleString("en-IN") + ")"],
       ["Hindu", "🟡 Hindu (" + totals.Hindu.toLocaleString("en-IN") + ")"],
       ["Christian", "🔵 Christian (" + totals.Christian.toLocaleString("en-IN") + ")"],
       ["unassigned", "⚪ Unassigned (" + totals.unassigned.toLocaleString("en-IN") + ")"]
@@ -2798,6 +2811,7 @@ if ($("slipimgbtn")) {
         var d = matrix[w];
         var mP = d.total ? ((d.Muslim / d.total) * 100).toFixed(1) + "%" : "0%";
         var amP = d.total ? ((d["Arya Maratha"] / d.total) * 100).toFixed(1) + "%" : "0%";
+        var vP = d.total ? ((d.Vysya / d.total) * 100).toFixed(1) + "%" : "0%";
         var tr = document.createElement("tr");
 
         tr.innerHTML = '<td><b>Ward ' + w + '</b></td>' +
@@ -2806,6 +2820,8 @@ if ($("slipimgbtn")) {
           '<td style="color:#15803d;font-weight:700;font-size:11.5px">' + mP + '</td>' +
           '<td><span class="cm-val cm-am" data-w="' + w + '" data-c="Arya Maratha">' + d["Arya Maratha"] + '</span></td>' +
           '<td style="color:#c2410c;font-weight:700;font-size:11.5px">' + amP + '</td>' +
+          '<td><span class="cm-val cm-v" data-w="' + w + '" data-c="Vysya">' + d.Vysya + '</span></td>' +
+          '<td style="color:#7e22ce;font-weight:700;font-size:11.5px">' + vP + '</td>' +
           '<td><span class="cm-val cm-h" data-w="' + w + '" data-c="Hindu">' + d.Hindu + '</span></td>' +
           '<td><span class="cm-val cm-c" data-w="' + w + '" data-c="Christian">' + d.Christian + '</span></td>' +
           '<td>' + d.Other + '</td>' +
@@ -2818,6 +2834,7 @@ if ($("slipimgbtn")) {
       totTr.className = "tot-row";
       var totMPct = totals.total ? ((totals.Muslim / totals.total) * 100).toFixed(1) + "%" : "0%";
       var totAmPct = totals.total ? ((totals["Arya Maratha"] / totals.total) * 100).toFixed(1) + "%" : "0%";
+      var totVPct = totals.total ? ((totals.Vysya / totals.total) * 100).toFixed(1) + "%" : "0%";
 
       totTr.innerHTML = '<td><b>మొత్తం (Total)</b></td>' +
         '<td><b>' + totals.total.toLocaleString("en-IN") + '</b></td>' +
@@ -2825,6 +2842,8 @@ if ($("slipimgbtn")) {
         '<td style="color:#15803d;font-weight:800;font-size:12px">' + totMPct + '</td>' +
         '<td><span class="cm-val cm-am" data-c="Arya Maratha">' + totals["Arya Maratha"].toLocaleString("en-IN") + '</span></td>' +
         '<td style="color:#c2410c;font-weight:800;font-size:12px">' + totAmPct + '</td>' +
+        '<td><span class="cm-val cm-v" data-c="Vysya">' + totals.Vysya.toLocaleString("en-IN") + '</span></td>' +
+        '<td style="color:#7e22ce;font-weight:800;font-size:12px">' + totVPct + '</td>' +
         '<td><span class="cm-val cm-h" data-c="Hindu">' + totals.Hindu.toLocaleString("en-IN") + '</span></td>' +
         '<td><span class="cm-val cm-c" data-c="Christian">' + totals.Christian.toLocaleString("en-IN") + '</span></td>' +
         '<td>' + totals.Other + '</td>' +
@@ -2851,9 +2870,9 @@ if ($("slipimgbtn")) {
     } else {
       // Individual Caste Deep-Dive Ranked Grid
       var cf = curCasteTab;
-      var cColor = (cf === "Muslim") ? "#15803d" : (cf === "Arya Maratha") ? "#c2410c" : (cf === "Hindu") ? "#854d0e" : (cf === "Christian") ? "#1d4ed8" : "#64748b";
-      var cBg = (cf === "Muslim") ? "#f0fdf4" : (cf === "Arya Maratha") ? "#fff7ed" : (cf === "Hindu") ? "#fefce8" : (cf === "Christian") ? "#eff6ff" : "#f1f5f9";
-      var cBarColor = (cf === "Muslim") ? "#16a34a" : (cf === "Arya Maratha") ? "#ea580c" : (cf === "Hindu") ? "#ca8a04" : (cf === "Christian") ? "#2563eb" : "#64748b";
+      var cColor = (cf === "Muslim") ? "#15803d" : (cf === "Arya Maratha") ? "#c2410c" : (cf === "Vysya") ? "#7e22ce" : (cf === "Hindu") ? "#854d0e" : (cf === "Christian") ? "#1d4ed8" : "#64748b";
+      var cBg = (cf === "Muslim") ? "#f0fdf4" : (cf === "Arya Maratha") ? "#fff7ed" : (cf === "Vysya") ? "#f3e8ff" : (cf === "Hindu") ? "#fefce8" : (cf === "Christian") ? "#eff6ff" : "#f1f5f9";
+      var cBarColor = (cf === "Muslim") ? "#16a34a" : (cf === "Arya Maratha") ? "#ea580c" : (cf === "Vysya") ? "#9333ea" : (cf === "Hindu") ? "#ca8a04" : (cf === "Christian") ? "#2563eb" : "#64748b";
 
       var sortedWards = WARDS.slice().sort(function(a,b){
         return (matrix[b][cf] || 0) - (matrix[a][cf] || 0) || a - b;

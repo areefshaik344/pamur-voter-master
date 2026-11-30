@@ -6,7 +6,7 @@
 <title>YCP · Pamur Master Voter App — Wards 1–18</title>
 <script id="freshr">if(!/[?&]v=/.test(location.search))location.replace(location.pathname+"?v="+Date.now()+location.hash)</script>
 <style>
-:root{--ac:#12925a;--ac2:#0a6b41;--card:#fff;--bg:#f3f6f4;--bd:#dfe6e1;--mut:#6b7a70;--fg:#182420;--ink:#0e2418}
+:root{--ac:#059669;--ac2:#047857;--card:#ffffff;--bg:#f8fafc;--bd:#e2e8f0;--mut:#64748b;--fg:#1e293b;--ink:#0f172a;--shadow:0 1px 3px rgba(0,0,0,0.05),0 4px 12px rgba(0,0,0,0.03);--shadow-lg:0 8px 24px rgba(0,0,0,0.08)}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
@@ -409,6 +409,56 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
   }
 }
 
+
+/* Modernized Master UI Polish */
+.top{background:linear-gradient(135deg, #065f46 0%, #047857 50%, #059669 100%)!important;padding:12px 16px!important;box-shadow:0 4px 20px rgba(4,120,87,0.25)!important}
+.logo{border-radius:12px!important;background:rgba(255,255,255,0.18)!important;backdrop-filter:blur(8px)!important;border:1px solid rgba(255,255,255,0.25)!important;font-weight:900!important}
+.top h1{font-size:16px!important;font-weight:800!important;letter-spacing:0.2px!important}
+.top .sub{font-size:11.5px!important;opacity:0.9!important;font-weight:500!important}
+
+/* Tab bar modern pill strip */
+.ftabs{display:flex!important;gap:8px!important;margin-bottom:10px!important;overflow-x:auto!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;padding-bottom:2px!important}
+.ftabs::-webkit-scrollbar{display:none!important}
+.ftab{flex:0 0 auto!important;font:inherit!important;font-size:12px!important;font-weight:700!important;color:#475569!important;background:#ffffff!important;border:1px solid #e2e8f0!important;border-radius:999px!important;padding:7px 14px!important;cursor:pointer!important;transition:all 0.15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important;box-shadow:0 1px 2px rgba(0,0,0,0.03)!important}
+.ftab:hover{background:#f1f5f9!important;color:#0f172a!important}
+.ftab.on{background:#047857!important;border-color:#047857!important;color:#ffffff!important;box-shadow:0 2px 8px rgba(4,120,87,0.3)!important}
+
+/* Search bar polish */
+#fsearch{height:42px!important;border-radius:12px!important;border:1.5px solid #cbd5e1!important;background:#ffffff!important;padding:0 14px!important;font-size:13.5px!important;color:#0f172a!important;box-shadow:0 1px 3px rgba(0,0,0,0.04)!important;transition:border-color 0.15s,box-shadow 0.15s!important}
+#fsearch:focus{border-color:#059669!important;box-shadow:0 0 0 3px rgba(5,150,105,0.15)!important}
+
+/* Expanded fres for analytics/duplicates mode */
+.fres.fres-expanded{max-height:calc(100vh - 210px)!important;min-height:480px!important;display:flex!important;padding-bottom:24px!important}
+
+/* Executive KPI metric cards */
+.caste-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.caste-kpi-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,0.04);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+.caste-kpi-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--kpi-c,#059669)}
+.caste-kpi-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.3px}
+.caste-kpi-val{font-size:18px;font-weight:900;color:#0f172a;line-height:1.2}
+.caste-kpi-sub{font-size:11.5px;font-weight:700;color:var(--kpi-c,#059669);display:flex;align-items:center;gap:4px}
+
+/* View switcher */
+.caste-view-toggle{display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px;gap:2px;margin-bottom:10px}
+.cview-btn{font:inherit;font-size:11.5px;font-weight:700;border:none;background:none;color:#64748b;padding:5px 12px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.12s}
+.cview-btn.on{background:#ffffff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+
+/* Ward Selector Pills */
+#chips{padding:4px 0!important;gap:10px!important}
+.chip{border-radius:12px!important;border:1.5px solid #e2e8f0!important;background:#ffffff!important;padding:8px 12px!important;box-shadow:0 1px 3px rgba(0,0,0,0.03)!important;transition:all 0.15s ease!important}
+.chip:hover{border-color:#cbd5e1!important;transform:translateY(-1px)!important}
+.chip.on{background:#047857!important;border-color:#047857!important;color:#ffffff!important;box-shadow:0 3px 10px rgba(4,120,87,0.3)!important}
+.chip.on .n{color:#ffffff!important}
+.chip.on .c{color:rgba(255,255,255,0.9)!important}
+.chip .n{font-size:15px!important;font-weight:800!important}
+.chip .c{font-size:9.5px!important;font-weight:600!important}
+
+/* Responsive tables */
+.cmatrix-table-wrap{border-radius:14px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 8px rgba(0,0,0,0.04)!important}
+.cmatrix-table th{background:#f8fafc!important;font-weight:800!important;font-size:12px!important;padding:10px 12px!important}
+.cmatrix-table td{padding:9px 12px!important;font-size:12.5px!important}
+.cward-card{border-radius:14px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 6px rgba(0,0,0,0.04)!important;padding:14px!important;background:#ffffff!important}
+
 </style>
 </head>
 <body>
@@ -468,10 +518,10 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
 <section class="finder">
   <div class="flabel">🔍 Find in all 18 wards</div>
   <div class="ftabs">
-    <button type="button" class="ftab on" id="ftab0">Voter index</button>
-    <button type="button" class="ftab" id="ftab1">Phone · team book</button>
-    <button type="button" class="ftab" id="ftab2">Duplicates</button>
-    <button type="button" class="ftab" id="ftab3">📊 Caste Breakdown</button>
+    <button type="button" class="ftab on" id="ftab0">🔍 ఓటర్ల శోధన (Search)</button>
+    <button type="button" class="ftab" id="ftab3">📊 కులాల వివరాలు (Caste Analytics)</button>
+    <button type="button" class="ftab" id="ftab1">📞 ఫోన్ డైరెక్టరీ (Phones)</button>
+    <button type="button" class="ftab" id="ftab2">⚠️ డూప్లికేట్లు (Duplicates)</button>
   </div>
   <input id="fsearch" type="search" placeholder="Name · House · Voter ID · Mobile · Serial" autocomplete="off" disabled>
   <div class="ccastechips" id="fcastechips" role="group" aria-label="Caste filter"></div>
@@ -889,7 +939,8 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
   var NOTES = [
     "Search matches across every ward — tap a result to jump into that ward on that voter.<br>Phone numbers you've typed are kept on your device per ward, so they're not in this index.",
     "Finds the mobile numbers in the team book: numbers saved on THIS device, plus the shared book a team lead published. Tap the <b>Team</b> button, “Export shared phone book”, then publish the file so every phone can search all team numbers.<br>Green ring: same number saved in more than one place — check for duplicates.",
-    "Cross-ward duplicate voter detection across all 18 booths: identifies potential double-registrations sharing identical Voter IDs or matching Name and Relative Name across different wards."
+    "Cross-ward duplicate voter detection across all 18 booths: identifies potential double-registrations sharing identical Voter IDs or matching Name and Relative Name across different wards.",
+    "Constituency caste analytics across all 18 wards: view voter counts, percentage shares, and ranked booth distributions for Muslim, Arya Maratha, Hindu, Christian, and unassigned demographics."
   ];
   var DUMMY_NOTES_OLD = [
     "Search matches across every ward — tap a result to jump into that ward on that voter.<br>Phone numbers you've typed are kept on your device per ward, so they're not in this index.",
@@ -934,13 +985,16 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
       fsearch.style.display = "none";
       $("fcastechips").style.display = "none";
       $("fnote").innerHTML = NOTES[2];
+      fres.classList.add("fres-expanded");
       renderCrossWardDuplicates();
     } else if (m === 3){
       fsearch.style.display = "none";
       $("fcastechips").style.display = "none";
       $("fnote").innerHTML = NOTES[3];
+      fres.classList.add("fres-expanded");
       renderCasteMatrix();
     } else {
+      fres.classList.remove("fres-expanded");
       fsearch.style.display = "";
       $("fcastechips").style.display = (m === 0) ? "" : "none";
       fsearch.placeholder = (m === 0) ? "Name · House · Voter ID · Mobile · Serial" : "Team mobile number (4+ digits)";
@@ -2221,12 +2275,42 @@ if ($("slipimgbtn")) {
     var wrap = document.createElement("div");
     wrap.className = "caste-breakdown-box";
 
-    // Subtabs: All matrix vs individual caste
+    // 1. Executive Summary KPI Metric Cards
+    var mPct = totals.total ? ((totals.Muslim / totals.total) * 100).toFixed(1) : "0";
+    var amPct = totals.total ? ((totals["Arya Maratha"] / totals.total) * 100).toFixed(1) : "0";
+    var hPct = totals.total ? (((totals.Hindu + totals.Other + totals.Christian) / totals.total) * 100).toFixed(1) : "0";
+
+    var kpiWrap = document.createElement("div");
+    kpiWrap.className = "caste-kpi-grid";
+    kpiWrap.innerHTML =
+      '<div class="caste-kpi-card" style="--kpi-c:#059669">' +
+        '<div class="caste-kpi-title">🟢 ముస్లిం (Muslim)</div>' +
+        '<div class="caste-kpi-val">' + totals.Muslim.toLocaleString("en-IN") + '</div>' +
+        '<div class="caste-kpi-sub">' + mPct + '% constituency share</div>' +
+      '</div>' +
+      '<div class="caste-kpi-card" style="--kpi-c:#ea580c">' +
+        '<div class="caste-kpi-title">🟠 ఆర్య మరాఠా</div>' +
+        '<div class="caste-kpi-val">' + totals["Arya Maratha"].toLocaleString("en-IN") + '</div>' +
+        '<div class="caste-kpi-sub">' + amPct + '% constituency share</div>' +
+      '</div>' +
+      '<div class="caste-kpi-card" style="--kpi-c:#854d0e">' +
+        '<div class="caste-kpi-title">🟡 హిందూ / ఇతర</div>' +
+        '<div class="caste-kpi-val">' + (totals.Hindu + totals.Other + totals.Christian).toLocaleString("en-IN") + '</div>' +
+        '<div class="caste-kpi-sub">' + hPct + '% constituency share</div>' +
+      '</div>' +
+      '<div class="caste-kpi-card" style="--kpi-c:#0284c7">' +
+        '<div class="caste-kpi-title">👥 మొత్తం ఓటర్లు</div>' +
+        '<div class="caste-kpi-val">' + totals.total.toLocaleString("en-IN") + '</div>' +
+        '<div class="caste-kpi-sub">18 వార్డులు కలిపి</div>' +
+      '</div>';
+    wrap.appendChild(kpiWrap);
+
+    // 2. Subtabs: All matrix vs individual caste
     var subtabs = document.createElement("div");
     subtabs.className = "caste-subtabs";
 
     var tabsList = [
-      ["all", "📊 Full Matrix (" + totals.total.toLocaleString("en-IN") + ")"],
+      ["all", "📊 పూర్తి మ్యాట్రిక్స్ (" + totals.total.toLocaleString("en-IN") + ")"],
       ["Muslim", "🟢 Muslim (" + totals.Muslim.toLocaleString("en-IN") + ")"],
       ["Arya Maratha", "🟠 Arya Maratha (" + totals["Arya Maratha"].toLocaleString("en-IN") + ")"],
       ["Hindu", "🟡 Hindu (" + totals.Hindu.toLocaleString("en-IN") + ")"],
@@ -2248,7 +2332,7 @@ if ($("slipimgbtn")) {
     wrap.appendChild(subtabs);
 
     if (curCasteTab === "all"){
-      // Full Matrix Table
+      // Full Matrix Table with modern styling
       var tblWrap = document.createElement("div");
       tblWrap.className = "cmatrix-table-wrap";
       var tbl = document.createElement("table");
@@ -2256,32 +2340,32 @@ if ($("slipimgbtn")) {
 
       var thead = document.createElement("thead");
       thead.innerHTML = '<tr>' +
-        '<th>Ward</th>' +
-        '<th>Total</th>' +
-        '<th style="color:#15803d">Muslim</th>' +
+        '<th>వార్డు</th>' +
+        '<th>మొత్తం</th>' +
+        '<th style="color:#15803d">ముస్లిం</th>' +
         '<th style="color:#15803d">%</th>' +
-        '<th style="color:#c2410c">Arya Maratha</th>' +
+        '<th style="color:#c2410c">ఆర్య మరాఠా</th>' +
         '<th style="color:#c2410c">%</th>' +
-        '<th style="color:#854d0e">Hindu</th>' +
-        '<th style="color:#1d4ed8">Christian</th>' +
-        '<th>Other</th>' +
-        '<th style="color:#64748b">Unassigned</th>' +
+        '<th style="color:#854d0e">హిందూ</th>' +
+        '<th style="color:#1d4ed8">క్రైస్తవ</th>' +
+        '<th>ఇతర</th>' +
+        '<th style="color:#64748b">గుర్తించనివి</th>' +
       '</tr>';
       tbl.appendChild(thead);
 
       var tbody = document.createElement("tbody");
       WARDS.forEach(function(w){
         var d = matrix[w];
-        var mPct = d.total ? ((d.Muslim / d.total) * 100).toFixed(1) + "%" : "0%";
-        var amPct = d.total ? ((d["Arya Maratha"] / d.total) * 100).toFixed(1) + "%" : "0%";
+        var mP = d.total ? ((d.Muslim / d.total) * 100).toFixed(1) + "%" : "0%";
+        var amP = d.total ? ((d["Arya Maratha"] / d.total) * 100).toFixed(1) + "%" : "0%";
         var tr = document.createElement("tr");
 
         tr.innerHTML = '<td><b>Ward ' + w + '</b></td>' +
-          '<td>' + d.total.toLocaleString("en-IN") + '</td>' +
+          '<td><b>' + d.total.toLocaleString("en-IN") + '</b></td>' +
           '<td><span class="cm-val cm-m" data-w="' + w + '" data-c="Muslim">' + d.Muslim + '</span></td>' +
-          '<td style="color:#15803d;font-size:11px">' + mPct + '</td>' +
+          '<td style="color:#15803d;font-weight:700;font-size:11.5px">' + mP + '</td>' +
           '<td><span class="cm-val cm-am" data-w="' + w + '" data-c="Arya Maratha">' + d["Arya Maratha"] + '</span></td>' +
-          '<td style="color:#c2410c;font-size:11px">' + amPct + '</td>' +
+          '<td style="color:#c2410c;font-weight:700;font-size:11.5px">' + amP + '</td>' +
           '<td><span class="cm-val cm-h" data-w="' + w + '" data-c="Hindu">' + d.Hindu + '</span></td>' +
           '<td><span class="cm-val cm-c" data-w="' + w + '" data-c="Christian">' + d.Christian + '</span></td>' +
           '<td>' + d.Other + '</td>' +
@@ -2295,12 +2379,12 @@ if ($("slipimgbtn")) {
       var totMPct = totals.total ? ((totals.Muslim / totals.total) * 100).toFixed(1) + "%" : "0%";
       var totAmPct = totals.total ? ((totals["Arya Maratha"] / totals.total) * 100).toFixed(1) + "%" : "0%";
 
-      totTr.innerHTML = '<td><b>Constituency</b></td>' +
-        '<td>' + totals.total.toLocaleString("en-IN") + '</td>' +
+      totTr.innerHTML = '<td><b>మొత్తం (Total)</b></td>' +
+        '<td><b>' + totals.total.toLocaleString("en-IN") + '</b></td>' +
         '<td><span class="cm-val cm-m" data-c="Muslim">' + totals.Muslim.toLocaleString("en-IN") + '</span></td>' +
-        '<td style="color:#15803d;font-size:11.5px">' + totMPct + '</td>' +
+        '<td style="color:#15803d;font-weight:800;font-size:12px">' + totMPct + '</td>' +
         '<td><span class="cm-val cm-am" data-c="Arya Maratha">' + totals["Arya Maratha"].toLocaleString("en-IN") + '</span></td>' +
-        '<td style="color:#c2410c;font-size:11.5px">' + totAmPct + '</td>' +
+        '<td style="color:#c2410c;font-weight:800;font-size:12px">' + totAmPct + '</td>' +
         '<td><span class="cm-val cm-h" data-c="Hindu">' + totals.Hindu.toLocaleString("en-IN") + '</span></td>' +
         '<td><span class="cm-val cm-c" data-c="Christian">' + totals.Christian.toLocaleString("en-IN") + '</span></td>' +
         '<td>' + totals.Other + '</td>' +
@@ -2347,13 +2431,13 @@ if ($("slipimgbtn")) {
         card.className = "cward-card";
         card.innerHTML = '<div class="cward-head">' +
           '<span class="cward-title">Ward ' + w + '</span>' +
-          '<span class="cward-badge" style="background:' + cBg + ';color:' + cColor + '">' + cnt + ' voters</span>' +
+          '<span class="cward-badge" style="background:' + cBg + ';color:' + cColor + ';font-weight:800">' + cnt + ' voters (' + pct + '%)</span>' +
         '</div>' +
-        '<div class="cward-pct">' + pct + '% of Ward ' + w + ' voters (' + cnt + ' of ' + tot + ')</div>' +
-        '<div class="cward-bar-bg"><div class="cward-bar-fill" style="width:' + pct + '%;background:' + cBarColor + '"></div></div>' +
-        '<div class="cward-actions">' +
-          '<button type="button" class="cward-btn cward-btn-view" data-w="' + w + '">🔍 View ' + cf + ' voters</button>' +
-          '<button type="button" class="cward-btn cward-btn-open" onclick="openWard(' + w + ')">Open Ward App →</button>' +
+        '<div class="cward-pct" style="margin-top:4px"><b>' + cnt + '</b> of ' + tot + ' voters in Ward ' + w + '</div>' +
+        '<div class="cward-bar-bg" style="height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin:6px 0"><div class="cward-bar-fill" style="width:' + pct + '%;background:' + cBarColor + ';height:100%;border-radius:999px"></div></div>' +
+        '<div class="cward-actions" style="display:flex;gap:8px;margin-top:6px">' +
+          '<button type="button" class="cward-btn cward-btn-view" data-w="' + w + '" style="flex:1;height:34px;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0;font-weight:700;cursor:pointer">🔍 View ' + cf + ' voters</button>' +
+          '<button type="button" class="cward-btn cward-btn-open" onclick="openWard(' + w + ')" style="flex:1;height:34px;border-radius:8px;background:#059669;color:#fff;border:none;font-weight:700;cursor:pointer">Open Ward App →</button>' +
         '</div>';
 
         card.querySelector(".cward-btn-view").addEventListener("click", function(){

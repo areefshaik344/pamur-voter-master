@@ -1041,7 +1041,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     if (IDX){ fsearch.disabled = false; renderCasteChips(); return; }
     fsearch.disabled = true;
     fnote.textContent = "Loading constituency voter search index...";
-    fetch("pamur-index.json?v=" + Date.now(), { cache: "no-store" })
+    fetch("pamur-index.json?v=" + Date.now())
       .then(function(r){
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
@@ -1140,13 +1140,13 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
   }
 
   function casteCounts(){
-    var c = { all:0, Muslim:0, "Arya Maratha":0, Hindu:0, Christian:0, Other:0, unassigned:0 };
+    var c = { all:0, Muslim:0, "Arya Maratha":0, Vysya:0, Reddy:0, Hindu:0, Christian:0, Other:0, unassigned:0 };
     if (!IDX) return c;
     for (var i = 0; i < IDX.length; i++){
       var e = effCaste(IDX[i]);
       if (e) c[e] = (c[e] || 0) + 1;
     }
-    c.unassigned = IDX.length - (c.Muslim||0) - (c["Arya Maratha"]||0) - (c.Hindu||0) - (c.Christian||0) - (c.Other||0);
+    c.unassigned = IDX.length - (c.Muslim||0) - (c["Arya Maratha"]||0) - (c.Vysya||0) - (c.Reddy||0) - (c.Hindu||0) - (c.Christian||0) - (c.Other||0);
     c.all = IDX.length;
     return c;
   }

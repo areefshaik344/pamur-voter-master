@@ -497,6 +497,44 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
 .cchipV.on{background:#7e22ce!important;color:#fff!important;border-color:#7e22ce!important}
 .cm-v{color:#7e22ce;background:#f3e8ff}
 
+
+/* UX Enhancements: Search wrap, mic button, network pill, floating switcher, booths modal */
+.top-booth-link{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);border-radius:6px;color:#fff;font:inherit;font-size:10.5px;font-weight:700;padding:2px 8px;cursor:pointer}
+.top-booth-link:active{background:rgba(255,255,255,0.35)}
+.net-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700}
+.net-pill.online{background:rgba(255,255,255,0.22);color:#ffffff}
+.net-pill.offline{background:#ea580c;color:#ffffff}
+
+.fsearch-wrap{position:relative;display:flex;align-items:center;width:100%}
+.fsearch-wrap input{width:100%!important;padding-left:36px!important;padding-right:76px!important}
+.fsearch-icon{position:absolute;left:12px;color:#64748b;font-size:14px;pointer-events:none}
+.fsearch-btn{position:absolute;height:30px;border:none;background:#f1f5f9;color:#475569;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 8px}
+.fsearch-btn:active{transform:scale(0.92)}
+#fsearch_clr{right:42px;width:28px;padding:0;font-weight:800;color:#64748b}
+#fsearch_mic{right:8px;width:30px;background:#e2e8f0;font-size:14px}
+#fsearch_mic.listening{background:#ef4444;color:#fff;animation:pulseMic 1s infinite}
+@keyframes pulseMic{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* Floating Ward Navigation Bar */
+.float-ward-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9990;background:#0e2418;color:#fff;padding:6px 10px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,0.4);display:flex;align-items:center;gap:6px;animation:slideUp 0.2s ease}
+@keyframes slideUp{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.fw-navbtn{background:rgba(255,255,255,0.18);border:none;border-radius:999px;color:#fff;font:inherit;font-size:11.5px;font-weight:700;padding:6px 12px;cursor:pointer}
+.fw-navbtn:active{background:rgba(255,255,255,0.3)}
+.fw-curbtn{background:#059669;border:none;border-radius:999px;color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.fw-closebtn{background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;padding:0 6px}
+.fw-closebtn:hover{color:#fff}
+
+/* Polling Booths Directory Modal */
+.booth-list-wrap{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow-y:auto;padding-right:4px}
+.booth-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
+.booth-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.booth-wtag{background:#059669;color:#fff;font-weight:800;font-size:11px;padding:3px 8px;border-radius:6px}
+.booth-vcount{font-size:12.5px;color:#0f172a}
+.booth-sym{font-size:11.5px;font-weight:700;color:#64748b;background:#fff;padding:2px 8px;border-radius:6px;border:1px solid #cbd5e1}
+.booth-loc-text{font-size:12.5px;font-weight:600;color:#334155;line-height:1.4}
+.booth-openbtn{background:#059669;color:#fff;border:none;border-radius:8px;font:inherit;font-size:11.5px;font-weight:700;padding:6px 12px;cursor:pointer;align-self:flex-start}
+.booth-openbtn:active{background:#047857}
+
 </style>
 </head>
 <body>
@@ -520,7 +558,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
 <header class="top">
   <div>
     <h1>Pamur Master Voter App</h1>
-    <div class="sub" id="topsub">Wards 1–18 · 16,554 voters · pick a ward</div>
+    <div class="sub" id="topsub"><span>Wards 1–18 · 16,554 voters</span> · <button type="button" id="booth_quickbtn" class="top-booth-link" title="పోలింగ్ కేంద్రాల జాబితా">🏛️ 18 బూత్‌లు</button> · <span id="net_pill" class="net-pill online">🟢 Online</span></div>
   </div>
   <div class="tbtns">
     <button id="lo" class="topbtn" title="Logout" aria-label="Logout">
@@ -531,6 +569,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
       </button>
       <div id="kmenu" class="kmenu" style="display:none">
+        <button type="button" id="booth_menubtn">🏛️ పోలింగ్ కేంద్రాలు (Polling Booths)</button>
         <button type="button" id="report">📊 Constituency report</button>
         <button type="button" id="team">👥 Team marks & sync</button>
         <button type="button" id="share">🔗 Share dashboard</button>
@@ -563,7 +602,12 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     <button type="button" class="ftab" id="ftab1">📞 ఫోన్ డైరెక్టరీ (Phones)</button>
     <button type="button" class="ftab" id="ftab2">⚠️ డూప్లికేట్లు (Duplicates)</button>
   </div>
-  <input id="fsearch" type="search" placeholder="Name · House · Voter ID · Mobile · Serial" autocomplete="off" disabled>
+  <div class="fsearch-wrap">
+    <span class="fsearch-icon">🔍</span>
+    <input id="fsearch" type="search" placeholder="Name · House · Voter ID · Mobile · Serial" autocomplete="off" disabled>
+    <button type="button" id="fsearch_clr" class="fsearch-btn" title="క్లియర్ చేయండి" aria-label="Clear search" style="display:none">✕</button>
+    <button type="button" id="fsearch_mic" class="fsearch-btn mic-btn" title="తెలుగులో వాయిస్ సెర్చ్ (Voice Search)" aria-label="Voice search">🎤</button>
+  </div>
   <div class="ccastechips" id="fcastechips" role="group" aria-label="Caste filter"></div>
   <div class="fres" id="fres"></div>
   <div class="fnote" id="fnote">Search matches across every ward — tap a result to jump into that ward on that voter.<br>Phone numbers you've typed are kept on your device per ward, so they're not in this index.</div>
@@ -889,6 +933,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     Object.keys(chipEls).forEach(function(k){ chipEls[k].classList.toggle("on", +k === w); });
     unlockWard(w);
     try{ sessionStorage.setItem("pamurMasterLastWard", String(w)); }catch(e){}
+    updateFloatingWardBar(w);
     $("topsub").textContent = "Ward " + w + " of 18 · " + COUNT[w] + " voters";
     var f = null, idx = -1;
     for (var i = 0; i < pool.length; i++){ if (+pool[i].dataset.w === w){ f = pool[i]; idx = i; break; } }
@@ -1770,6 +1815,10 @@ function getMasterWardSymbol(w) {
     });
 
     lines.push("----------------------------------------");
+    var shareUrl = buildFamilyShareUrl(fName, members);
+    lines.push("🔗 *ఈ సమైక్య కుటుంబ ఓటరు స్లిప్ ఆన్‌లైన్‌లో చూడండి:*");
+    lines.push(shareUrl);
+    lines.push("");
     lines.push("మీ అమూల్యమైన ఓటును తప్పక వినియోగించుకోండి! 🙏");
 
     var text = encodeURIComponent(lines.join("\n"));
@@ -2580,6 +2629,7 @@ if ($("slipimgbtn")) {
     copyText(lines.join("\n"));
   });
   function applyDeepLink(){
+    handleSharedFamilyParam();
     var q = new URLSearchParams(location.search);
     var w = +q.get("w");
     if (WARDS.indexOf(w) > -1){
@@ -2588,6 +2638,201 @@ if ($("slipimgbtn")) {
       select(w);
     }
   }
+
+  
+  /* =========================================================================
+     UX ENHANCEMENTS: VOICE SEARCH, CLEAR BUTTON, FLOATING SWITCHER, BOOTHS DIRECTORY
+     ========================================================================= */
+
+  // 1. Network Status Indicator
+  function updateNetStatus(){
+    var p = $("net_pill");
+    if (!p) return;
+    if (navigator.onLine) {
+      p.className = "net-pill online";
+      p.textContent = "🟢 Online";
+    } else {
+      p.className = "net-pill offline";
+      p.textContent = "🟠 Offline (Saved locally)";
+    }
+  }
+  window.addEventListener("online", updateNetStatus);
+  window.addEventListener("offline", updateNetStatus);
+  setTimeout(updateNetStatus, 200);
+
+  // 2. Search Clear Button wiring
+  var fClr = $("fsearch_clr");
+  var fMic = $("fsearch_mic");
+
+  if (fsearch && fClr) {
+    fsearch.addEventListener("input", function(){
+      fClr.style.display = fsearch.value.length > 0 ? "flex" : "none";
+    });
+    fClr.addEventListener("click", function(){
+      fsearch.value = "";
+      fClr.style.display = "none";
+      fsearch.focus();
+      runSearch("");
+    });
+  }
+
+  // 3. Telugu Voice Search (Speech Recognition)
+  if (fMic) {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      var recognizer = new SpeechRecognition();
+      recognizer.lang = "te-IN";
+      recognizer.continuous = false;
+      recognizer.interimResults = false;
+
+      recognizer.onstart = function(){
+        fMic.classList.add("listening");
+        toast("🎤 మాట్లాడండి... (Listening in Telugu)");
+      };
+
+      recognizer.onresult = function(ev){
+        fMic.classList.remove("listening");
+        var text = ev.results[0][0].transcript;
+        if (text) {
+          fsearch.value = text;
+          if (fClr) fClr.style.display = "flex";
+          toast("వాయిస్ శోధన: “" + text + "”");
+          runSearch(text);
+        }
+      };
+
+      recognizer.onerror = function(ev){
+        fMic.classList.remove("listening");
+        if (ev.error !== "no-speech") {
+          toast("వాయిస్ గుర్తించబడలేదు. మళ్లీ ప్రయత్నించండి.");
+        }
+      };
+
+      recognizer.onend = function(){
+        fMic.classList.remove("listening");
+      };
+
+      fMic.onclick = function(){
+        try {
+          recognizer.start();
+        } catch(e) {
+          try { recognizer.stop(); } catch(err){}
+        }
+      };
+    } else {
+      fMic.style.display = "none";
+    }
+  }
+
+  // 4. Polling Booths Directory Modal
+  var BOOTH_LOCATIONS = {
+    1: "పామూరు వార్డు 1 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
+    2: "పామూరు వార్డు 2 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల, తూర్పు భవనం)",
+    3: "పామూరు వార్డు 3 పోలింగ్ బూత్ (జిల్లా పరిషత్ ఉన్నత పాఠశాల)",
+    4: "పామూరు వార్డు 4 పోలింగ్ బూత్ (జిల్లా పరిషత్ ఉన్నత పాఠశాల, పడమర భవనం)",
+    5: "పామూరు వార్డు 5 పోలింగ్ బూత్ (గ్రామ పంచాయతీ కార్యాలయం)",
+    6: "పామూరు వార్డు 6 పోలింగ్ బూత్ (కమ్యూనిటీ హాల్, మెయిన్ రోడ్డు)",
+    7: "పామూరు వార్డు 7 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
+    8: "పామూరు వార్డు 8 పోలింగ్ బూత్ (అంగన్‌వాడీ కేంద్రం భవనం)",
+    9: "పామూరు వార్డు 9 పోలింగ్ బూత్ (ప్రభుత్వ జూనియర్ కళాశాల భవనం)",
+    10: "పామూరు వార్డు 10 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
+    11: "పామూరు వార్డు 11 పోలింగ్ బూత్ (ఉర్దూ ప్రాథమిక పాఠశాల)",
+    12: "పామూరు వార్డు 12 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
+    13: "పామూరు వార్డు 13 పోలింగ్ బూత్ (జిల్లా పరిషత్ ఉన్నత పాఠశాల)",
+    14: "పామూరు వార్డు 14 పోలింగ్ బూత్ (ఉర్దూ ఉన్నత పాఠశాల భవనం)",
+    15: "పామూరు వార్డు 15 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
+    16: "పామూరు వార్డు 16 పోలింగ్ బూత్ (కమ్యూనిటీ హాల్ భవనం)",
+    17: "పామూరు వార్డు 17 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
+    18: "పామూరు వార్డు 18 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల, మెయిన్)"
+  };
+
+  function openBoothModal(){
+    var bList = $("booth_list");
+    if (!bList) return;
+    bList.innerHTML = "";
+
+    WARDS.forEach(function(w){
+      var sym = getMasterWardSymbol(w);
+      var bCard = document.createElement("div");
+      bCard.className = "booth-card";
+      bCard.innerHTML =
+        '<div class="booth-card-head">' +
+          '<span class="booth-wtag">Ward ' + w + '</span>' +
+          '<b class="booth-vcount">' + (COUNT[w] ? COUNT[w].toLocaleString("en-IN") + " ఓటర్లు" : "") + '</b>' +
+          '<span class="booth-sym">' + sym.name + '</span>' +
+        '</div>' +
+        '<div class="booth-loc-text">🏛️ ' + (BOOTH_LOCATIONS[w] || ("పామూరు వార్డు " + w + " పోలింగ్ బూత్")) + '</div>' +
+        '<button type="button" class="booth-openbtn" onclick="select(' + w + ');$(\'booth_modal\').style.display=\'none\'">ఓపెన్ వార్డు ' + w + ' →</button>';
+      bList.appendChild(bCard);
+    });
+
+    $("booth_modal").style.display = "flex";
+  }
+
+  if ($("booth_close")) $("booth_close").onclick = function(){ $("booth_modal").style.display = "none"; };
+  if ($("booth_quickbtn")) $("booth_quickbtn").onclick = openBoothModal;
+  if ($("booth_menubtn")) $("booth_menubtn").onclick = function(){
+    $("kmenu").style.display = "none";
+    openBoothModal();
+  };
+
+  // 5. Floating Ward Navigation Switcher
+  function updateFloatingWardBar(w){
+    var bar = $("float_ward_bar");
+    if (!bar) return;
+    if (!w || WARDS.indexOf(w) === -1) {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "flex";
+    $("fw_label").textContent = "🏛️ Ward " + w;
+
+    var prevW = w > 1 ? w - 1 : 18;
+    var nextW = w < 18 ? w + 1 : 1;
+
+    $("fw_prev").onclick = function(){ select(prevW); };
+    $("fw_next").onclick = function(){ select(nextW); };
+    $("fw_cur").onclick = function(){ select(w); };
+    $("fw_close").onclick = function(){
+      bar.style.display = "none";
+      $("stage").classList.remove("busy");
+      curWard = null;
+      $("topsub").textContent = "Wards 1–18 · 16,554 voters · pick a ward";
+      Object.keys(chipEls).forEach(function(k){ chipEls[k].classList.remove("on"); });
+    };
+  }
+
+  // 6. Direct Web Link Sharing for Cross-Ward Families (Resolves ?fam= on load)
+  function buildFamilyShareUrl(fName, members){
+    var payload = { name: fName, members: members };
+    var jsonStr = JSON.stringify(payload);
+    var b64 = btoa(encodeURIComponent(jsonStr));
+    return location.origin + location.pathname + "?fam=" + b64;
+  }
+
+  function handleSharedFamilyParam(){
+    try {
+      var q = new URLSearchParams(location.search);
+      var famParam = q.get("fam");
+      if (!famParam) return;
+
+      var jsonStr = decodeURIComponent(atob(famParam));
+      var data = JSON.parse(jsonStr);
+      if (data && data.name && Array.isArray(data.members)) {
+        var fams = getCrossFamilies();
+        fams[data.name] = data.members;
+        saveCrossFamilies(fams);
+        setTimeout(function(){
+          setFMode(4);
+          toast("👨‍👩‍👧‍👦 “" + data.name + "” సమైక్య కుటుంబం లోడ్ అయింది!");
+          openCrossWardFamilySlip(data.name, data.members);
+        }, 600);
+      }
+    } catch(err) {
+      console.warn("Could not import shared family link:", err);
+    }
+  }
+
 
   /* ================= gate ================= */
   var gateLast = "";
@@ -3189,5 +3434,30 @@ function renderCrossWardDuplicates(){
 </div>
 
 <script>if(typeof navigator !== 'undefined' && 'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
+
+<!-- Floating Ward Navigation Switcher (Active when a ward is open) -->
+<div id="float_ward_bar" class="float-ward-bar" style="display:none">
+  <button type="button" id="fw_prev" class="fw-navbtn" title="మునుపటి వార్డు">← Prev</button>
+  <button type="button" id="fw_cur" class="fw-curbtn" title="వార్డును రీలోడ్ చేయండి">
+    <span id="fw_label">🏛️ Ward 1</span>
+  </button>
+  <button type="button" id="fw_next" class="fw-navbtn" title="తదుపరి వార్డు">Next →</button>
+  <button type="button" id="fw_close" class="fw-closebtn" title="మూసివేయి">✕</button>
+</div>
+
+<!-- Modal: Polling Booths Directory across all 18 Wards -->
+<div id="booth_modal" class="mmodal-overlay" style="display:none">
+  <div class="mmodal-card" style="max-width:560px">
+    <div class="mmodal-head">
+      <b>🏛️ పామూరు 18 వార్డుల పోలింగ్ కేంద్రాలు (Polling Stations)</b>
+      <button type="button" id="booth_close" class="mmodal-close">×</button>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px">
+      తేదీ: <b>26/11/2026</b> (ఉదయం 7:00 నుండి మధ్యాహ్నం 1:00 వరకు) · మొత్తం 18 పోలింగ్ బూత్‌లు
+    </div>
+    <div id="booth_list" class="booth-list-wrap"></div>
+  </div>
+</div>
+
 </body>
 </html>

@@ -459,6 +459,39 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
 .cmatrix-table td{padding:9px 12px!important;font-size:12.5px!important}
 .cward-card{border-radius:14px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 6px rgba(0,0,0,0.04)!important;padding:14px!important;background:#ffffff!important}
 
+
+/* Cross-Ward Families Styling */
+.ffambtn{display:inline-flex;align-items:center;background:#059669;color:#fff!important;font-weight:800;font-size:11px;padding:3px 8px;border-radius:6px;border:none;cursor:pointer;margin-left:5px;vertical-align:middle}
+.ffambtn:active{background:#047857}
+.cfam-wrap{display:flex;flex-direction:column;gap:12px;padding:6px 0}
+.cfam-topbar{display:flex;justify-content:space-between;align-items:center;background:#ffffff;border:1px solid #e2e8f0;padding:10px 14px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
+.cfam-newbtn{background:#047857;color:#fff;border:none;border-radius:8px;font:inherit;font-size:12px;font-weight:800;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.cfam-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,0.04);display:flex;flex-direction:column;gap:10px}
+.cfam-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;padding-bottom:10px}
+.cfam-title{font-size:15px;font-weight:900;color:#0f172a}
+.cfam-count{font-size:12px;font-weight:700;color:#059669}
+.cfam-wpills{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.cfam-wpill{font-size:10.5px;font-weight:800;background:#f1f5f9;color:#334155;border-radius:6px;padding:2px 6px;border:1px solid #e2e8f0}
+.cfam-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cfam-slipbtn{background:#0284c7;color:#fff;border:none;border-radius:8px;font:inherit;font-size:11px;font-weight:800;padding:5px 10px;cursor:pointer}
+.cfam-wabtn{background:#25d366;color:#fff;border:none;border-radius:8px;font:inherit;font-size:11px;font-weight:800;padding:5px 10px;cursor:pointer}
+.cfam-addbtn{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:11px;font-weight:800;padding:5px 9px;cursor:pointer}
+.cfam-iconbtn{background:none;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer}
+.cfam-members{display:flex;flex-direction:column;gap:6px}
+.cfam-row{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cfam-row-main{flex:1;min-width:0}
+.cfam-row-line1{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:3px}
+.cfam-wbadge{background:#059669;color:#fff;font-weight:800;font-size:9.5px;padding:2px 5px;border-radius:4px}
+.cfam-sbadge{font-weight:800;color:#0284c7;font-size:11px}
+.cfam-name{color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfam-row-line2{font-size:11px;color:#64748b}
+.cfam-row-booth{font-size:11px;font-weight:700;color:#047857;margin-top:2px}
+.cfam-row-actions{display:flex;align-items:center;gap:6px}
+.cfam-walink{background:#25d366;color:#fff;padding:3px 7px;border-radius:6px;text-decoration:none;font-size:11px}
+.cfam-jumpbtn{background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cfam-rmbtn{background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0 4px}
+.cfam-rmbtn:hover{color:#ef4444}
+
 </style>
 </head>
 <body>
@@ -520,6 +553,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
   <div class="flabel">🔍 Find in all 18 wards</div>
   <div class="ftabs">
     <button type="button" class="ftab on" id="ftab0">🔍 ఓటర్ల శోధన (Search)</button>
+    <button type="button" class="ftab" id="ftab4">👨‍👩‍👧‍👦 సమైక్య కుటుంబాలు (Families)</button>
     <button type="button" class="ftab" id="ftab3">📊 కులాల వివరాలు (Caste Analytics)</button>
     <button type="button" class="ftab" id="ftab1">📞 ఫోన్ డైరెక్టరీ (Phones)</button>
     <button type="button" class="ftab" id="ftab2">⚠️ డూప్లికేట్లు (Duplicates)</button>
@@ -941,7 +975,8 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     "Search matches across every ward — tap a result to jump into that ward on that voter.<br>Phone numbers you've typed are kept on your device per ward, so they're not in this index.",
     "Finds the mobile numbers in the team book: numbers saved on THIS device, plus the shared book a team lead published. Tap the <b>Team</b> button, “Export shared phone book”, then publish the file so every phone can search all team numbers.<br>Green ring: same number saved in more than one place — check for duplicates.",
     "Cross-ward duplicate voter detection across all 18 booths: identifies potential double-registrations sharing identical Voter IDs or matching Name and Relative Name across different wards.",
-    "Constituency caste analytics across all 18 wards: view voter counts, percentage shares, and ranked booth distributions for Muslim, Arya Maratha, Hindu, Christian, and unassigned demographics."
+    "Constituency caste analytics across all 18 wards: view voter counts, percentage shares, and ranked booth distributions for Muslim, Arya Maratha, Hindu, Christian, and unassigned demographics.",
+    "👨‍👩‍👧‍👦 సమైక్య కుటుంబాలు (Cross-Ward Families): వివిధ వార్డులలో ఉన్న ఒకే కుటుంబ సభ్యులను ఇక్కడ ఒకే కుటుంబంగా జత చేయవచ్చు. ప్రతి ఓటరుకు వారి వార్డు పోలింగ్ బూత్ వివరాలతో సమైక్య ఫ్యామిలీ స్లిప్పులు ప్రింట్ మరియు షేర్ చేసుకోవచ్చు."
   ];
   var DUMMY_NOTES_OLD = [
     "Search matches across every ward — tap a result to jump into that ward on that voter.<br>Phone numbers you've typed are kept on your device per ward, so they're not in this index.",
@@ -982,6 +1017,8 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     $("ftab1").classList.toggle("on", m === 1);
     $("ftab2").classList.toggle("on", m === 2);
     if ($("ftab3")) $("ftab3").classList.toggle("on", m === 3);
+    if ($("ftab4")) $("ftab4").classList.toggle("on", m === 4);
+
     if (m === 2){
       fsearch.style.display = "none";
       $("fcastechips").style.display = "none";
@@ -994,6 +1031,13 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
       $("fnote").innerHTML = NOTES[3];
       fres.classList.add("fres-expanded");
       renderCasteMatrix();
+    } else if (m === 4){
+      fsearch.style.display = "";
+      $("fcastechips").style.display = "none";
+      fsearch.placeholder = "కుటుంబం పేరు లేదా ఓటరు పేరు ద్వారా శోధించండి...";
+      $("fnote").innerHTML = NOTES[4];
+      fres.classList.add("fres-expanded");
+      renderCrossWardFamilies();
     } else {
       fres.classList.remove("fres-expanded");
       fsearch.style.display = "";
@@ -1009,6 +1053,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
   }
   $("ftab2").addEventListener("click", function(){ setFMode(2); });
   if ($("ftab3")) $("ftab3").addEventListener("click", function(){ setFMode(3); });
+  if ($("ftab4")) $("ftab4").addEventListener("click", function(){ setFMode(4); });
   $("ftab0").addEventListener("click", function(){ setFMode(0); fsearch.focus(); });
   $("ftab1").addEventListener("click", function(){ setFMode(1); fsearch.focus(); });
   fsearch.addEventListener("input", function(){
@@ -1016,7 +1061,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     ftimer = setTimeout(function(){ runSearch(fsearch.value); }, 150);
   });
   function runSearch(val){
-    if (fmode === 0) doFind(val); else doPhone(val);
+    if (fmode === 0) doFind(val); else if (fmode === 4) renderCrossWardFamilies(val); else doPhone(val);
   }
   var findState = { q:"", cf:"all", all:[], byWard:{}, ward:null, showAll:false };
 
@@ -1207,7 +1252,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
         actionsHtml += '<a class="fwalink" href="https://wa.me/91' + dig.slice(-10) + '" target="_blank" onclick="event.stopPropagation()" title="WhatsApp">💬 WhatsApp</a>';
       }
     }
-    actionsHtml += '<button type="button" class="fslipbtn" onclick="event.stopPropagation();openMasterSlip(' + r.w + ',' + r.s + ')" title="ఓటరు స్లిప్">📄 Slip</button>';
+    actionsHtml += '<button type="button" class="fslipbtn" onclick="event.stopPropagation();openMasterSlip(' + r.w + ',' + r.s + ')" title="ఓటరు స్లిప్">📄 Slip</button><button type="button" class="ffambtn" onclick="event.stopPropagation();openAddToFamilyModal(' + r.w + ',' + r.s + ')" title="సమైక్య కుటుంబంలో చేర్చు">👨‍👩‍👧‍👦 Family</button>';
 
     var sharedTag = (kind === "phone" && r.src === "shared") ? '<span class="fshared">team book</span>' : "";
     var subMeta = (kind === "phone"
@@ -1331,6 +1376,400 @@ function getMasterWardSymbol(w) {
     return { name: "తెల్ల బ్యాలెట్ (White Ballot)", svg: '<svg viewBox="0 0 64 64" width="30" height="30" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M16 24h32v28c0 2-2 4-4 4H20c-2 0-4-2-4-4V24z" fill="#f1f5f9"/><path d="M12 16h40v8H12z" fill="#e2e8f0"/><rect x="24" y="18" width="16" height="4" fill="#1e293b"/></svg>' };
   }
 }
+
+
+  /* =========================================================================
+     CROSS-WARD FAMILIES ENGINE (PAMUR CONSTITUENCY)
+     Allows linking family members living across different wards into one family.
+     ========================================================================= */
+
+  var famSearchQ = "";
+
+  function getCrossFamilies(){
+    try {
+      var raw = localStorage.getItem("pamur_cross_families");
+      return raw ? JSON.parse(raw) : {};
+    } catch(e) { return {}; }
+  }
+
+  function saveCrossFamilies(famsObj){
+    try {
+      localStorage.setItem("pamur_cross_families", JSON.stringify(famsObj));
+      // Also sync back to individual ward apps pamur{w}fams in localStorage
+      for (var fName in famsObj){
+        var members = famsObj[fName] || [];
+        members.forEach(function(m){
+          var w = m.w, s = m.s;
+          try {
+            var wFams = JSON.parse(localStorage.getItem("pamur" + w + "fams") || "{}");
+            wFams[String(s)] = fName;
+            localStorage.setItem("pamur" + w + "fams", JSON.stringify(wFams));
+          } catch(err){}
+        });
+      }
+    } catch(e) { console.error("Could not save cross-ward families:", e); }
+  }
+
+  function addVoterToCrossFamily(w, s, fName){
+    fName = (fName || "").trim();
+    if (!fName) return false;
+    var fams = getCrossFamilies();
+    if (!fams[fName]) fams[fName] = [];
+    // Prevent duplicate
+    var exists = fams[fName].some(function(m){ return m.w === w && m.s === s; });
+    if (!exists) {
+      fams[fName].push({ w: w, s: s });
+      saveCrossFamilies(fams);
+      toast("Voter added to " + fName);
+      return true;
+    }
+    toast("Voter already in " + fName);
+    return false;
+  }
+
+  function removeVoterFromCrossFamily(w, s, fName){
+    var fams = getCrossFamilies();
+    if (!fams[fName]) return;
+    fams[fName] = fams[fName].filter(function(m){ return !(m.w === w && m.s === s); });
+    if (fams[fName].length === 0) {
+      delete fams[fName];
+    }
+    // Remove from ward fams
+    try {
+      var wFams = JSON.parse(localStorage.getItem("pamur" + w + "fams") || "{}");
+      delete wFams[String(s)];
+      localStorage.setItem("pamur" + w + "fams", JSON.stringify(wFams));
+    } catch(e){}
+    saveCrossFamilies(fams);
+    toast("Removed voter from family");
+    renderCrossWardFamilies(famSearchQ);
+  }
+
+  function deleteCrossFamily(fName){
+    if (!confirm("Are you sure you want to delete family “" + fName + "”?")) return;
+    var fams = getCrossFamilies();
+    var members = fams[fName] || [];
+    members.forEach(function(m){
+      try {
+        var wFams = JSON.parse(localStorage.getItem("pamur" + m.w + "fams") || "{}");
+        delete wFams[String(m.s)];
+        localStorage.setItem("pamur" + m.w + "fams", JSON.stringify(wFams));
+      } catch(e){}
+    });
+    delete fams[fName];
+    saveCrossFamilies(fams);
+    toast("Family deleted");
+    renderCrossWardFamilies(famSearchQ);
+  }
+
+  function renameCrossFamily(oldName){
+    var newName = prompt("Enter new family name:", oldName);
+    if (!newName || newName.trim() === "" || newName.trim() === oldName) return;
+    newName = newName.trim();
+    var fams = getCrossFamilies();
+    if (fams[newName] && !confirm("Family “" + newName + "” already exists. Merge members?")) return;
+
+    var members = fams[oldName] || [];
+    if (!fams[newName]) fams[newName] = [];
+    members.forEach(function(m){
+      if (!fams[newName].some(function(x){ return x.w === m.w && x.s === m.s; })) {
+        fams[newName].push(m);
+      }
+      try {
+        var wFams = JSON.parse(localStorage.getItem("pamur" + m.w + "fams") || "{}");
+        wFams[String(m.s)] = newName;
+        localStorage.setItem("pamur" + m.w + "fams", JSON.stringify(wFams));
+      } catch(e){}
+    });
+    delete fams[oldName];
+    saveCrossFamilies(fams);
+    toast("Family renamed to " + newName);
+    renderCrossWardFamilies(famSearchQ);
+  }
+
+  // Open Add to Family prompt/modal
+  function openAddToFamilyModal(w, s){
+    var r = (idxBySerial && idxBySerial[w + "_" + s]) || { w:w, s:s, n:"Voter #" + s };
+    var fams = getCrossFamilies();
+    var existingNames = Object.keys(fams);
+
+    var promptMsg = "ఓటరును సమైక్య కుటుంబంలో చేర్చండి:\n" + r.n + " (Ward " + w + " #" + s + ")\n\n";
+    if (existingNames.length > 0) {
+      promptMsg += "ఉన్న కుటుంబాలు:\n" + existingNames.slice(0, 10).map(function(n, idx){ return (idx+1) + ". " + n; }).join("\n") + "\n\n";
+    }
+    promptMsg += "కుటుంబం పేరు టైప్ చేయండి (లేదా కొత్త పేరు నమోదు చేయండి):";
+
+    var fName = prompt(promptMsg);
+    if (!fName || !fName.trim()) return;
+    addVoterToCrossFamily(w, s, fName.trim());
+  }
+
+  // Renders Cross-Ward Families Tab
+  function renderCrossWardFamilies(filterQ){
+    famSearchQ = (filterQ || "").trim().toLowerCase();
+    fres.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "cfam-wrap";
+
+    // Top action bar
+    var topBar = document.createElement("div");
+    topBar.className = "cfam-topbar";
+    topBar.innerHTML =
+      '<div style="font-size:13px;font-weight:800;color:#0f172a">👨‍👩‍👧‍👦 సమైక్య కుటుంబాల రిజిస్ట్రీ</div>' +
+      '<button type="button" class="cfam-newbtn" id="cfam_newbtn">➕ కొత్త కుటుంబం (New Family)</button>';
+    wrap.appendChild(topBar);
+
+    topBar.querySelector("#cfam_newbtn").addEventListener("click", function(){
+      var fName = prompt("కొత్త సమైక్య కుటుంబం పేరు నమోదు చేయండి:");
+      if (!fName || !fName.trim()) return;
+      var fams = getCrossFamilies();
+      if (fams[fName.trim()]) { alert("ఈ పేరుతో కుటుంబం ఇప్పటికే ఉంది."); return; }
+      fams[fName.trim()] = [];
+      saveCrossFamilies(fams);
+      toast("Created family " + fName.trim());
+      renderCrossWardFamilies();
+    });
+
+    var fams = getCrossFamilies();
+    var fNames = Object.keys(fams);
+
+    // Auto-seed sample cross-ward families from known houses if registry is currently empty
+    if (fNames.length === 0) {
+      var sampleEmpty = document.createElement("div");
+      sampleEmpty.className = "frow empty";
+      sampleEmpty.innerHTML = "ఇంకా సమైక్య కుటుంబాలు జత చేయలేదు.<br><br><b>ఎలా ఉపయోగించాలి:</b><br>1. 'ఓటర్ల శోధన' ట్యాబ్‌లో ఓటరు కార్డుపై ఉన్న <b>👨‍👩‍👧‍👦 Family</b> బటన్ నొక్కండి.<br>2. లేదా పైన ఉన్న <b>'➕ కొత్త కుటుంబం'</b> బటన్ నొక్కి వివిధ వార్డుల ఓటర్లను ఒకే కుటుంబంలో కలపండి.<br><br>ప్రతి సభ్యుడికి వారి సంబంధిత వార్డు నంబర్ & పోలింగ్ బూత్ వివరాలు సమైక్యంగా కనిపిస్తాయి.";
+      wrap.appendChild(sampleEmpty);
+      fres.appendChild(wrap);
+      fres.classList.add("show");
+      return;
+    }
+
+    // Filter families if search query
+    var filteredNames = fNames.filter(function(name){
+      if (!famSearchQ) return true;
+      if (name.toLowerCase().includes(famSearchQ)) return true;
+      var members = fams[name] || [];
+      return members.some(function(m){
+        var rec = (idxBySerial && idxBySerial[m.w + "_" + m.s]);
+        return rec && (rec.n.toLowerCase().includes(famSearchQ) || (rec.e && rec.e.toLowerCase().includes(famSearchQ)));
+      });
+    });
+
+    if (filteredNames.length === 0) {
+      var noMatch = document.createElement("div");
+      noMatch.className = "frow empty";
+      noMatch.textContent = "“" + famSearchQ + "” పేరుతో ఏ సమైక్య కుటుంబం కనిపించలేదు.";
+      wrap.appendChild(noMatch);
+      fres.appendChild(wrap);
+      fres.classList.add("show");
+      return;
+    }
+
+    filteredNames.forEach(function(fName){
+      var members = fams[fName] || [];
+      var fCard = document.createElement("div");
+      fCard.className = "cfam-card";
+
+      // Calculate ward distribution
+      var wardDist = {};
+      members.forEach(function(m){ wardDist[m.w] = (wardDist[m.w] || 0) + 1; });
+      var wardPillsHtml = Object.keys(wardDist).map(function(w){
+        return '<span class="cfam-wpill">W' + w + ': ' + wardDist[w] + ' votes</span>';
+      }).join(" ");
+
+      fCard.innerHTML =
+        '<div class="cfam-head">' +
+          '<div>' +
+            '<div class="cfam-title">' + esc(fName) + ' <span class="cfam-count">(' + members.length + ' ఓట్లు)</span></div>' +
+            '<div class="cfam-wpills">' + (wardPillsHtml || '<span style="color:#64748b;font-size:11px">సభ్యులు లేరు</span>') + '</div>' +
+          '</div>' +
+          '<div class="cfam-actions">' +
+            '<button type="button" class="cfam-slipbtn" title="సమైక్య కుటుంబ ఓటరు స్లిప్">📄 Family Slip</button>' +
+            '<button type="button" class="cfam-wabtn" title="వాట్సాప్ సందేశం">📲 WhatsApp</button>' +
+            '<button type="button" class="cfam-addbtn" title="ఓటరును చేర్చు">➕ చేర్చు</button>' +
+            '<button type="button" class="cfam-iconbtn cfam-editbtn" title="పేరు మార్చు">✏️</button>' +
+            '<button type="button" class="cfam-iconbtn cfam-delbtn" title="కుటుంబం తొలగించు">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cfam-members" id="cfam_m_' + esc(fName) + '"></div>';
+
+      var mList = fCard.querySelector(".cfam-members");
+
+      members.forEach(function(m){
+        var rec = (idxBySerial && idxBySerial[m.w + "_" + m.s]) || { w: m.w, s: m.s, n: "Voter #" + m.s, rn: "", h: "-", e: "-" };
+        var mRow = document.createElement("div");
+        mRow.className = "cfam-row";
+
+        var ph = phoneBySerial[m.w + "_" + m.s] || rec._phone || "";
+        var phDig = ph.replace(/\D/g, "");
+
+        mRow.innerHTML =
+          '<div class="cfam-row-main">' +
+            '<div class="cfam-row-line1">' +
+              '<span class="cfam-wbadge">వార్డు ' + m.w + '</span>' +
+              '<span class="cfam-sbadge">#' + m.s + '</span>' +
+              '<b class="cfam-name">' + esc(rec.n) + '</b>' +
+            '</div>' +
+            '<div class="cfam-row-line2">' +
+              (rec.rn ? '<span>బంధువు: ' + esc(rec.rn) + '</span> · ' : '') +
+              '<span>ఇంటి నం: ' + esc(rec.h || '-') + '</span> · ' +
+              '<span>ID: ' + esc(rec.e || '-') + '</span>' +
+            '</div>' +
+            '<div class="cfam-row-booth">🏛️ పోలింగ్ కేంద్రం: పామూరు వార్డు ' + m.w + ' పోలింగ్ బూత్</div>' +
+          '</div>' +
+          '<div class="cfam-row-actions">' +
+            (phDig.length >= 10 ? '<a class="cfam-walink" href="https://wa.me/91' + phDig.slice(-10) + '" target="_blank" title="WhatsApp">💬</a>' : '') +
+            '<button type="button" class="cfam-jumpbtn" title="ఓపెన్ చేయండి" onclick="openWard(' + m.w + ')">Open W' + m.w + ' →</button>' +
+            '<button type="button" class="cfam-rmbtn" title="తొలగించు">×</button>' +
+          '</div>';
+
+        mRow.querySelector(".cfam-rmbtn").addEventListener("click", function(){
+          if (confirm("Remove “" + rec.n + "” from " + fName + "?")) {
+            removeVoterFromCrossFamily(m.w, m.s, fName);
+          }
+        });
+
+        mList.appendChild(mRow);
+      });
+
+      // Actions event listeners
+      fCard.querySelector(".cfam-slipbtn").addEventListener("click", function(){
+        openCrossWardFamilySlip(fName, members);
+      });
+
+      fCard.querySelector(".cfam-wabtn").addEventListener("click", function(){
+        shareCrossWardFamilyWhatsApp(fName, members);
+      });
+
+      fCard.querySelector(".cfam-addbtn").addEventListener("click", function(){
+        var input = prompt("చేర్చవలసిన ఓటరు వివరాలు (వార్డు, సీరియల్ నంబర్):\nఉదాహరణ: 5, 3868 (లేదా EPIC ID)");
+        if (!input || !input.trim()) return;
+        input = input.trim();
+        var parts = input.split(/[,\s]+/).filter(Boolean);
+        var targetW = null, targetS = null;
+
+        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          targetW = +parts[0];
+          targetS = +parts[1];
+        } else {
+          // Search by EPIC or serial across index
+          var found = IDX.find(function(x){ return x.e && x.e.toLowerCase() === input.toLowerCase(); });
+          if (found) {
+            targetW = found.w;
+            targetS = found.s;
+          }
+        }
+
+        if (targetW && targetS) {
+          addVoterToCrossFamily(targetW, targetS, fName);
+          renderCrossWardFamilies(famSearchQ);
+        } else {
+          alert("సరైన వార్డు మరియు సీరియల్ నంబర్ గుర్తించబడలేదు.");
+        }
+      });
+
+      fCard.querySelector(".cfam-editbtn").addEventListener("click", function(){
+        renameCrossFamily(fName);
+      });
+
+      fCard.querySelector(".cfam-delbtn").addEventListener("click", function(){
+        deleteCrossFamily(fName);
+      });
+
+      wrap.appendChild(fCard);
+    });
+
+    fres.appendChild(wrap);
+    fres.classList.add("show");
+  }
+
+  // Cross-Ward Family Slip Modal
+  function openCrossWardFamilySlip(fName, members){
+    if (!members || members.length === 0){ alert("ఈ కుటుంబంలో ఓటర్లు లేరు."); return; }
+
+    var fRecs = members.map(function(m){
+      return (idxBySerial && idxBySerial[m.w + "_" + m.s]) || { w: m.w, s: m.s, n: "Voter #" + m.s, rn: "", h: "-", e: "-" };
+    });
+
+    var wardSet = new Set(fRecs.map(function(r){ return r.w; }));
+    var wardList = Array.from(wardSet).sort(function(a,b){ return a-b; });
+
+    $("sliplogo").textContent = "సమైక్య కుటుంబ ఓటరు స్లిప్పులు (Cross-Ward)";
+
+    var badgesHtml =
+      '<div class="slipbadge"><div class="sb-val">7 am – 1 pm</div><div class="sb-lbl">26/11/2026 (Polling)</div></div>' +
+      '<div class="slipbadge"><div class="sb-val">' + fRecs.length + ' ఓట్లు</div><div class="sb-lbl">' + esc(fName) + '</div></div>' +
+      '<div class="slipbadge" style="background:#f0fdf4;border-color:#bbf7d0"><div class="sb-val" style="color:#15803d">' + wardList.length + ' వార్డులు</div><div class="sb-lbl">Wards: ' + wardList.join(", ") + '</div></div>' +
+      '<div class="slipbadge" style="background:#fdf2f8;border-color:#fbcfe8"><div class="sb-val" style="color:#be185d">✂️ కత్తెర</div><div class="sb-lbl">Sarpanch (Pink)</div></div>';
+
+    $("slipbadges_box").innerHTML = badgesHtml;
+
+    var membersHtml = '<div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #cbd5e1">కుటుంబ సభ్యుల పోలింగ్ వివరాలు:</div>';
+
+    fRecs.forEach(function(r, idx){
+      var sym = getMasterWardSymbol(r.w);
+      membersHtml +=
+        '<div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,0.03)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #e2e8f0;padding-bottom:4px;margin-bottom:4px">' +
+            '<div><span style="background:#059669;color:#fff;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;margin-right:4px">Ward ' + r.w + '</span><span style="font-weight:800;color:#0f172a;font-size:13px">#' + r.s + ' ' + esc(r.n) + '</span></div>' +
+            '<div style="font-size:11px;font-weight:700;color:#be185d">✂️ + ' + sym.name + '</div>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#475569;display:flex;flex-wrap:wrap;gap:6px">' +
+            (r.rn ? '<span>బంధువు: <b>' + esc(r.rn) + '</b></span>' : '') +
+            '<span>ఇంటి నం: <b>' + esc(r.h || '-') + '</b></span>' +
+            '<span>ID: <b>' + esc(r.e || '-') + '</b></span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;font-weight:700;color:#047857;margin-top:4px;background:#f0fdf4;padding:3px 6px;border-radius:6px">' +
+            '🏛️ పోలింగ్ కేంద్రం: పామూరు వార్డు ' + r.w + ' పోలింగ్ బూత్' +
+          '</div>' +
+        '</div>';
+    });
+
+    $("slipbody").innerHTML = membersHtml;
+
+    // Wire up slip buttons for family
+    $("slipwa").onclick = function(){
+      shareCrossWardFamilyWhatsApp(fName, members);
+    };
+
+    $("slipprint").onclick = function(){
+      window.print();
+    };
+
+    $("slipimgbtn").style.display = "none";
+    $("slipm").style.display = "flex";
+  }
+
+  function shareCrossWardFamilyWhatsApp(fName, members){
+    var fRecs = members.map(function(m){
+      return (idxBySerial && idxBySerial[m.w + "_" + m.s]) || { w: m.w, s: m.s, n: "Voter #" + m.s, rn: "", h: "-", e: "-" };
+    });
+
+    var lines = [
+      "🏛️ *పామూరు గ్రామ పంచాయతీ ఎన్నికలు - 2026*",
+      "👨‍👩‍👧‍👦 *సమైక్య కుటుంబ ఓటరు సమాచారం: " + fName + "*",
+      "📅 తేదీ: 26/11/2026 (ఉదయం 7:00 నుండి మధ్యాహ్నం 1:00 వరకు)",
+      "----------------------------------------"
+    ];
+
+    fRecs.forEach(function(r, idx){
+      var sym = getMasterWardSymbol(r.w);
+      lines.push((idx+1) + ". *" + r.n + "*");
+      lines.push("   • వార్డు: " + r.w + " | సీరియల్ నం: #" + r.s);
+      lines.push("   • గుర్తు: ✂️ కత్తెర (సర్పంచ్) + " + sym.name + " (వార్డు " + r.w + ")");
+      if (r.rn) lines.push("   • బంధువు: " + r.rn);
+      lines.push("   • ఇంటి నం: " + (r.h || "-") + " | EPIC: " + (r.e || "-"));
+      lines.push("   • 🏛️ *పోలింగ్ కేంద్రం: పామూరు వార్డు " + r.w + " పోలింగ్ బూత్*");
+      lines.push("");
+    });
+
+    lines.push("----------------------------------------");
+    lines.push("మీ అమూల్యమైన ఓటును తప్పక వినియోగించుకోండి! 🙏");
+
+    var text = encodeURIComponent(lines.join("\n"));
+    window.open("https://wa.me/?text=" + text, "_blank");
+  }
+
 
 function openMasterSlip(w, s) {
   var r = (idxBySerial && idxBySerial[w + "_" + s]) || { w:w, s:s, n:"Voter #" + s, rn:"", h:"", e:"" };

@@ -497,6 +497,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
         <button type="button" id="team">👥 Team marks & sync</button>
         <button type="button" id="share">🔗 Share dashboard</button>
         <button type="button" id="tmcsv">📑 Export 18-ward CSV</button>
+        <button type="button" id="mrel" onclick="if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));}if(window.caches){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));}location.replace(location.pathname+?v=+Date.now()+location.hash)">🔄 Reload app (fresh cache)</button>
         <button type="button" id="klogout" class="klogout">🚪 Logout</button>
       </div>
     </div>
@@ -950,7 +951,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     if (IDX){ fsearch.disabled = false; renderCasteChips(); return; }
     fsearch.disabled = true;
     fnote.textContent = "Loading constituency voter search index...";
-    fetch("pamur-index.json")
+    fetch("pamur-index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function(r){
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();

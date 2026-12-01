@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pamur-master-v16';
+const CACHE_NAME = 'pamur-master-v17';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -20,18 +20,15 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
 
-  // Network-First for JSON index and phones to guarantee freshest live counts
-  if (url.includes('.json')) {
+  if (e.request.mode === 'navigate' || url.includes('.html') || url.includes('.json') || url.endsWith('/')) {
     e.respondWith(
       fetch(e.request)
         .then((fRes) => {
-          if (fRes.status === 200 && e.request.cache !== 'no-store') {
+          if (fRes.status === 200) {
             try {
               const clone = fRes.clone();
-              caches.open(CACHE_NAME).then((c) => {
-                c.put(e.request, clone).catch(() => {});
-              });
-            } catch(err){}
+              caches.open(CACHE_NAME).then((c) => c.put(e.request, clone).catch(() => {}));
+            } catch (err) {}
           }
           return fRes;
         })
@@ -40,24 +37,17 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Stale-while-revalidate for HTML and assets
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
-      const fetchPromise = fetch(e.request)
-        .then((fRes) => {
-          if (fRes.status === 200 && e.request.cache !== 'no-store') {
-            try {
-              const clone = fRes.clone();
-              caches.open(CACHE_NAME).then((c) => {
-                c.put(e.request, clone).catch(() => {});
-              });
-            } catch(err){}
-          }
-          return fRes;
-        })
-        .catch(() => null);
-
-      return cached || fetchPromise;
+      return cached || fetch(e.request).then((fRes) => {
+        if (fRes.status === 200) {
+          try {
+            const clone = fRes.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(e.request, clone).catch(() => {}));
+          } catch (err) {}
+        }
+        return fRes;
+      }).catch(() => null);
     })
   );
 });

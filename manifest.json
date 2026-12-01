@@ -1,0 +1,19 @@
+{
+  "name": "Pamur Master Voter App (Wards 1–18)",
+  "short_name": "Pamur Master",
+  "description": "Pamur Wards 1–18 Constituency Voter Search, Caste Analytics, Family Slips & Campaign Progress",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#047857",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

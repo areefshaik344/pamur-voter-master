@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YCP · Pamur Master Voter App — Wards 1–18</title>
-<script id="freshr">if(!/[?&]v=/.test(location.search))location.replace(location.pathname+"?v="+Date.now()+location.hash)</script>
+<meta name="theme-color" content="#047857">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<script id="freshr">if(!/[?&]v=/.test(location.search)&&navigator.onLine!==false)location.replace(location.pathname+"?v="+Date.now()+location.hash)</script>
 <style>
 :root{--ac:#059669;--ac2:#047857;--card:#ffffff;--bg:#f8fafc;--bd:#e2e8f0;--mut:#64748b;--fg:#1e293b;--ink:#0f172a;--shadow:0 1px 3px rgba(0,0,0,0.05),0 4px 12px rgba(0,0,0,0.03);--shadow-lg:0 8px 24px rgba(0,0,0,0.08)}
 *{box-sizing:border-box}
@@ -315,7 +321,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  #gate, #top, #sidebar, .fnav, .ftabs, #fsearch, #fcastechips, #fres, #fnote, #kmenu, #lb, body > *:not(#slipm) {
+  #gate, .top, .finder, .picker, .dash, #float_ward_bar, #toast, #teammenu, #tmenu, #kmenu, #booth_modal, #mcsvm, #repmodal, body > *:not(#slipm) {
     display: none !important;
   }
   #slipm {
@@ -564,7 +570,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 #fsearch_clr { right: 42px !important; width: 28px !important; height: 28px !important; border-radius: 50% !important; background: #eef4f0 !important; }
 
 /* Single horizontal scrollable caste chip strip (matching ward apps) */
-.ccastechips { display: flex !important; align-items: center !important; gap: 6px !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; margin-top: 8px !important; padding: 2px 0 2px !important; width: 100% !important; }
+.ccastechips { display: flex; align-items: center !important; gap: 6px !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; margin-top: 8px !important; padding: 2px 0 2px !important; width: 100% !important; }
 .ccastechips::-webkit-scrollbar { display: none !important; }
 .ccastechips .fwchip { flex: 0 0 auto !important; white-space: nowrap !important; padding: 4px 10px !important; font-size: 11.5px !important; font-weight: 700 !important; border-radius: 999px !important; }
 #cchipAll { background: #f1f5f9 !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
@@ -677,7 +683,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   <button type="button" id="timp">⬆ Import marks from a file</button>
   <button type="button" id="timpmany">⬆ Import many (team lead)</button>
   <button type="button" id="tphones">📇 Export shared phone book (team lead)</button>
-  <button type="button" id="tmcsv">📑 Export 18-ward CSV (custom columns)</button>
+  <button type="button" id="tmcsv2">📑 Export 18-ward CSV (custom columns)</button>
 </div>
 <input type="file" id="tfile" accept=".json,application/json" style="display:none">
 <input type="file" id="tfilemany" accept=".json,application/json" multiple style="display:none">
@@ -780,11 +786,53 @@ html, body { max-width: 100vw; overflow-x: hidden; }
         <button type="button" id="cselall" class="msmallbtn">All</button>
         <button type="button" id="cselnone" class="msmallbtn">None</button>
         <button type="button" id="cselcontacts" class="msmallbtn">Contacts</button>
-        <span id="cselcnt" style="margin-left:auto;color:#6b7280;font-size:11px">16 of 16 selected</span>
+        <span id="cselcnt" style="margin-left:auto;color:#6b7280;font-size:11px">17 of 17 selected</span>
       </div>
       <div id="mcgrid" class="mcgrid"></div>
     </div>
     <button type="button" id="mcsvgo" class="mmodal-go">Download Combined CSV (<span id="mcsvtotal">16,554</span> voters)</button>
+  </div>
+</div>
+
+<div id="slipm" class="slipmodal" style="display:none">
+  <div class="slipcard">
+    <div class="sliptop">
+      <div class="sliplogo" id="sliplogo">పామూరు గ్రామ పంచాయతీ ఎన్నికలు - 2026</div>
+      <button type="button" id="slipx" class="slipclose">×</button>
+    </div>
+    <div id="slipbadges_box" class="slipbadges"></div>
+    <div id="slipbody" class="slipbody"></div>
+    <div class="slipactions">
+      <button type="button" id="slipprint" class="slipbtn-print"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> PDF డౌన్‌లోడ్</button>
+      <button type="button" id="slipimgbtn" class="slipbtn-img"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> స్లిప్ షేర్ (Share)</button>
+      <button type="button" id="slipwa" class="slipbtn-wa"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ffffff" style="vertical-align:middle;display:inline-block"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg> వాట్సాప్‌లో పంపు</button>
+    </div>
+  </div>
+</div>
+
+<script>if(typeof navigator !== 'undefined' && 'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
+
+<!-- Floating Ward Navigation Switcher (Active when a ward is open) -->
+<div id="float_ward_bar" class="float-ward-bar" style="display:none">
+  <button type="button" id="fw_prev" class="fw-navbtn" title="మునుపటి వార్డు">← Prev</button>
+  <button type="button" id="fw_cur" class="fw-curbtn" title="వార్డును రీలోడ్ చేయండి">
+    <span id="fw_label">🏛️ Ward 1</span>
+  </button>
+  <button type="button" id="fw_next" class="fw-navbtn" title="తదుపరి వార్డు">Next →</button>
+  <button type="button" id="fw_close" class="fw-closebtn" title="మూసివేయి">✕</button>
+</div>
+
+<!-- Modal: Polling Booths Directory across all 18 Wards -->
+<div id="booth_modal" class="mmodal-overlay" style="display:none">
+  <div class="mmodal-card" style="max-width:560px">
+    <div class="mmodal-head">
+      <b>🏛️ పామూరు 18 వార్డుల పోలింగ్ కేంద్రాలు (Polling Stations)</b>
+      <button type="button" id="booth_close" class="mmodal-close">×</button>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px">
+      తేదీ: <b>26/11/2026</b> (ఉదయం 7:00 నుండి మధ్యాహ్నం 1:00 వరకు) · మొత్తం 18 పోలింగ్ బూత్‌లు
+    </div>
+    <div id="booth_list" class="booth-list-wrap"></div>
   </div>
 </div>
 
@@ -959,7 +1007,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   }
   $("sortnum").addEventListener("click", function(){
     dashOrder = "num";
-    this.classList.add("on"); $("sortprog").classList.remove("on");
+    this.classList.add("on"); $("sortprog").classList.remove("on"); $("sortparty").classList.remove("on");
     refreshProgress();
   });
   $("sortprog").addEventListener("click", function(){
@@ -1118,10 +1166,6 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     "Constituency caste analytics across all 18 wards: view voter counts, percentage shares, and ranked booth distributions for Muslim, Arya Maratha, Hindu, Christian, and unassigned demographics.",
     "👨‍👩‍👧‍👦 సమైక్య కుటుంబాలు (Cross-Ward Families): వివిధ వార్డులలో ఉన్న ఒకే కుటుంబ సభ్యులను ఇక్కడ ఒకే కుటుంబంగా జత చేయవచ్చు. ప్రతి ఓటరుకు వారి వార్డు పోలింగ్ బూత్ వివరాలతో సమైక్య ఫ్యామిలీ స్లిప్పులు ప్రింట్ మరియు షేర్ చేసుకోవచ్చు."
   ];
-  var DUMMY_NOTES_OLD = [
-    "Search matches across every ward — tap a result to jump into that ward on that voter.<br>Phone numbers you've typed are kept on your device per ward, so they're not in this index.",
-    "Finds the mobile numbers in the team book: numbers saved on THIS device, plus the shared book a team lead published. Tap the <b>Team</b> button, “Export shared phone book”, then publish the file so every phone can search all team numbers.<br>Green ring: same number saved in more than one place — check for duplicates."
-  ];
   function loadIndex(){
     if (IDX){ fsearch.disabled = false; renderCasteChips(); return; }
     fsearch.disabled = true;
@@ -1139,15 +1183,18 @@ html, body { max-width: 100vw; overflow-x: hidden; }
           return rec;
         });
         IDX.forEach(function(rec){ idxBySerial[rec.w + "_" + rec.s] = rec; });
+        phoneDirty = true;
+        buildPhone();
         fsearch.disabled = false;
-        fnote.textContent = "Search matches across every ward — tap a result to jump into that ward on that voter.";
+        fnote.innerHTML = NOTES[fmode] || NOTES[0];
         renderCasteChips();
         if (casteFilter !== "all" || fsearch.value.trim().length >= 2) {
           runSearch(fsearch.value);
         }
       })
       .catch(function(err){
-        fnote.textContent = "Could not load voter search index (offline or network error).";
+        fnote.innerHTML = 'Could not load voter search index (offline or network error). <button type="button" id="idx_retry" style="margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid #047857;background:#e6f4ee;color:#047857;font-weight:700;cursor:pointer">Retry</button>';
+        var rb = $("idx_retry"); if (rb) rb.onclick = function(){ loadIndex(); };
       });
   }
 
@@ -1159,6 +1206,8 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     if ($("ftab3")) $("ftab3").classList.toggle("on", m === 3);
     if ($("ftab4")) $("ftab4").classList.toggle("on", m === 4);
 
+    var fWrap = document.querySelector(".fsearch-wrap");
+    if (fWrap) fWrap.style.display = (m === 2 || m === 3) ? "none" : "";
     if (m === 2){
       fsearch.style.display = "none";
       $("fcastechips").style.display = "none";
@@ -1338,7 +1387,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     fres.innerHTML = "";
     if (!st.all.length){
       var em = document.createElement("div"); em.className = "frow empty";
-      em.textContent = st.q ? ("No " + (casteFilter !== "all" ? casteFilter + " " : "") + "voter matches “" + esc(st.q) + "” in any ward.") : ("No " + casteFilter + " voters found in any ward.");
+      em.textContent = st.q ? ("No " + (casteFilter !== "all" ? casteFilter + " " : "") + "voter matches “" + st.q + "” in any ward.") : ("No " + casteFilter + " voters found in any ward.");
       fres.appendChild(em); fres.classList.add("show"); return;
     }
     var total = st.all.length;
@@ -1408,7 +1457,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
       subMeta + dupHtml +
       '<div class="fjump">Open Ward ' + r.w + ' App →</div>';
     d.addEventListener("click", function(ev){
-      if (ev.target.closest(".fcall") || ev.target.closest(".fwalink") || ev.target.closest(".fslipbtn")) return;
+      if (ev.target.closest(".fcall") || ev.target.closest(".fwalink") || ev.target.closest(".fslipbtn") || ev.target.closest(".ffambtn")) return;
       jumpTo(r.w, r.s);
     });
     return d;
@@ -1945,13 +1994,15 @@ function openMasterSlip(w, s) {
     '<div class="sliprow"><span class="slipk">పోలింగ్ కేంద్రం:</span><span class="slipv">పామూరు వార్డు ' + w + ' పోలింగ్ కేంద్రం</span></div>';
 
   $("slipbody").innerHTML = rowsHtml;
+  if ($("slipimgbtn")) $("slipimgbtn").style.display = "";
+  if ($("slipprint")) $("slipprint").onclick = singleSlipPrintHandler;
+  if ($("slipwa")) $("slipwa").onclick = singleSlipWaHandler;
   $("slipm").style.display = "flex";
 }
 
 if ($("slipx")) $("slipx").onclick = function(){ $("slipm").style.display = "none"; };
 if ($("slipm")) $("slipm").onclick = function(e){ if (e.target === $("slipm")) $("slipm").style.display = "none"; };
-if ($("slipprint")) {
-  $("slipprint").onclick = async function(){
+async function singleSlipPrintHandler(){
     if (!currentSlipRec) return;
     var origHtml = $("slipprint").innerHTML;
     $("slipprint").innerHTML = "⏳ PDF సిద్ధమవుతోంది...";
@@ -1993,11 +2044,10 @@ if ($("slipprint")) {
     } finally {
       setTimeout(function(){ $("slipprint").innerHTML = origHtml; }, 1500);
     }
-  };
-}
+  }
+if ($("slipprint")) $("slipprint").onclick = singleSlipPrintHandler;
 
-if ($("slipwa")) {
-  $("slipwa").onclick = function(){
+function singleSlipWaHandler(){
     if (!currentSlipRec) return;
     var r = currentSlipRec;
     var w = r.w;
@@ -2028,8 +2078,8 @@ if ($("slipwa")) {
       ? "https://wa.me/91" + dig.slice(-10) + "?text=" + encodeURIComponent(txt)
       : "https://wa.me/?text=" + encodeURIComponent(txt);
     window.open(u, "_blank");
-  };
-}
+  }
+if ($("slipwa")) $("slipwa").onclick = singleSlipWaHandler;
 
 
 function buildPdfBlobFromCanvas(canvas) {
@@ -2397,7 +2447,7 @@ if ($("slipimgbtn")) {
   // localStorage is the source of truth: re-read it before each use so an
   // import / cross-tab ward app / team merge never leaves a stale snapshot.
   function syncMeta(){ TARGETS = readMeta("pamurm_targets"); WN = readMeta("pamurm_notes"); }
-  function setMeta(){ localStorage.setItem("pamurm_targets", JSON.stringify(TARGETS)); localStorage.setItem("pamurm_notes", JSON.stringify(WN)); }
+  function setMeta(){ try{ localStorage.setItem("pamurm_targets", JSON.stringify(TARGETS)); localStorage.setItem("pamurm_notes", JSON.stringify(WN)); }catch(e){ toast("Storage full — clear old cache to save"); } }
   function targetOf(w){ if (!TARGETS) return null; var t = TARGETS[w]; return (t && t > 0 && t <= COUNT[w]) ? t : null; }
   function collectMarks(){
     syncMeta();
@@ -2525,21 +2575,20 @@ if ($("slipimgbtn")) {
         if (WARDS.indexOf(wn) === -1) continue;
         var inc = wd[w], touched = false;
         for (var ki = 0; ki < MARKKEYS.length; ki++){
-          var k = MARKKEYS[ki];
+          var k = MARKKEYS[ki], keyTouched = false;
           if (!inc[k] || !Object.keys(inc[k]).length) continue;
           var cur = getLS(wn, k);
           for (var key in inc[k]){
             if (k === "flags"){
-              // flags are booleans: OR-merge is safe and local marks can never be undone
               var mf = mergeFlag(cur[key], inc[k][key]);
               if (mf && JSON.stringify(mf) !== JSON.stringify(cur[key] || {})){
-                cur[key] = mf; touched = true; added++;
+                cur[key] = mf; keyTouched = true; touched = true; added++;
               }
             } else if (inc[k][key] && !cur[key]){
-              cur[key] = inc[k][key]; touched = true; added++;
+              cur[key] = inc[k][key]; keyTouched = true; touched = true; added++;
             }
           }
-          if (touched) localStorage.setItem("pamur"+wn+k, JSON.stringify(cur));
+          if (keyTouched) { try{ localStorage.setItem("pamur"+wn+k, JSON.stringify(cur)); }catch(e){} }
         }
         if (touched) mergedWards++;
       }
@@ -2625,16 +2674,16 @@ if ($("slipimgbtn")) {
       for (var w in combined.wards){
         var wn = +w, bag = combined.wards[wn], touched = false;
         for (var ki = 0; ki < MARKKEYS.length; ki++){
-          var k = MARKKEYS[ki];
+          var k = MARKKEYS[ki], keyTouched = false;
           if (!bag[k] || !Object.keys(bag[k]).length) continue;
           var cur = getLS(wn, k);
           for (var key in bag[k]){
             if (k === "flags"){
               var mf = mergeFlag(cur[key], bag[k][key]);
-              if (mf && JSON.stringify(mf) !== JSON.stringify(cur[key] || {})){ cur[key] = mf; touched = true; added++; }
-            } else if (bag[k][key] && !cur[key]){ cur[key] = bag[k][key]; touched = true; added++; }
+              if (mf && JSON.stringify(mf) !== JSON.stringify(cur[key] || {})){ cur[key] = mf; keyTouched = true; touched = true; added++; }
+            } else if (bag[k][key] && !cur[key]){ cur[key] = bag[k][key]; keyTouched = true; touched = true; added++; }
           }
-          if (touched) localStorage.setItem("pamur"+wn+k, JSON.stringify(cur));
+          if (keyTouched) { try{ localStorage.setItem("pamur"+wn+k, JSON.stringify(cur)); }catch(e){} }
         }
         if (touched) mergedWards++;
       }
@@ -2705,22 +2754,6 @@ if ($("slipimgbtn")) {
     toast(changed ? "Targets + notes saved on this device" : "No changes to save");
   });
 
-  /* one-tap WhatsApp-ready progress report */
-  $("report").addEventListener("click", function(){
-    refreshProgress();   // always re-scan marks first — the 4s poll may be stale
-    var t = lastTotals;
-    if (!t){ toast("No progress data yet"); return; }
-    var top = t.wards.filter(function(x){ return x.marked > 0; })
-      .sort(function(a,b){ return b.marked - a.marked; }).slice(0, 6);
-    var lines = [
-      "📊 Pamur campaign progress (Wards 1–18)",
-      t.m + " of " + t.total.toLocaleString("en-IN") + " voters marked on this device",
-      "Dead " + t.d + " · Dup " + t.u + " · OOS " + t.o + " · Families " + t.f + " · Phones " + t.mb + " · Parties " + t.p
-    ];
-    if (top.length) lines.push("Active wards: " + top.map(function(x){ return "W" + x.w + " " + x.marked + "/" + x.total; }).join(" · "));
-    lines.push(location.origin + location.pathname + (curWard ? "?w=" + curWard : ""));
-    copyText(lines.join("\n"));
-  });
   function applyDeepLink(){
     handleSharedFamilyParam();
     var q = new URLSearchParams(location.search);
@@ -2818,26 +2851,7 @@ if ($("slipimgbtn")) {
   }
 
   // 4. Polling Booths Directory Modal
-  var BOOTH_LOCATIONS = {
-    1: "పామూరు వార్డు 1 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
-    2: "పామూరు వార్డు 2 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల, తూర్పు భవనం)",
-    3: "పామూరు వార్డు 3 పోలింగ్ బూత్ (జిల్లా పరిషత్ ఉన్నత పాఠశాల)",
-    4: "పామూరు వార్డు 4 పోలింగ్ బూత్ (జిల్లా పరిషత్ ఉన్నత పాఠశాల, పడమర భవనం)",
-    5: "పామూరు వార్డు 5 పోలింగ్ బూత్ (గ్రామ పంచాయతీ కార్యాలయం)",
-    6: "పామూరు వార్డు 6 పోలింగ్ బూత్ (కమ్యూనిటీ హాల్, మెయిన్ రోడ్డు)",
-    7: "పామూరు వార్డు 7 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
-    8: "పామూరు వార్డు 8 పోలింగ్ బూత్ (అంగన్‌వాడీ కేంద్రం భవనం)",
-    9: "పామూరు వార్డు 9 పోలింగ్ బూత్ (ప్రభుత్వ జూనియర్ కళాశాల భవనం)",
-    10: "పామూరు వార్డు 10 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
-    11: "పామూరు వార్డు 11 పోలింగ్ బూత్ (ఉర్దూ ప్రాథమిక పాఠశాల)",
-    12: "పామూరు వార్డు 12 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
-    13: "పామూరు వార్డు 13 పోలింగ్ బూత్ (జిల్లా పరిషత్ ఉన్నత పాఠశాల)",
-    14: "పామూరు వార్డు 14 పోలింగ్ బూత్ (ఉర్దూ ఉన్నత పాఠశాల భవనం)",
-    15: "పామూరు వార్డు 15 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
-    16: "పామూరు వార్డు 16 పోలింగ్ బూత్ (కమ్యూనిటీ హాల్ భవనం)",
-    17: "పామూరు వార్డు 17 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల)",
-    18: "పామూరు వార్డు 18 పోలింగ్ బూత్ (మండల పరిషత్ ప్రాథమిక పాఠశాల, మెయిన్)"
-  };
+  var BOOTH_LOCATIONS = {}; WARDS.forEach(function(w){ BOOTH_LOCATIONS[w] = "పామూరు వార్డు " + w + " పోలింగ్ బూత్"; });
 
   function openBoothModal(){
     var bList = $("booth_list");
@@ -2863,6 +2877,7 @@ if ($("slipimgbtn")) {
   }
 
   if ($("booth_close")) $("booth_close").onclick = function(){ $("booth_modal").style.display = "none"; };
+  if ($("booth_modal")) $("booth_modal").onclick = function(ev){ if (ev.target === $("booth_modal")) $("booth_modal").style.display = "none"; };
   if ($("booth_quickbtn")) $("booth_quickbtn").onclick = openBoothModal;
   if ($("booth_menubtn")) $("booth_menubtn").onclick = function(){
     $("kmenu").style.display = "none";
@@ -2983,7 +2998,10 @@ if ($("slipimgbtn")) {
     }
   }catch(e){}
   // expose handlers referenced from the inline HTML attributes
+  function openWard(w){ select(w); if ($("fres")) $("fres").classList.remove("show"); var st = $("stage"); if (st) st.scrollIntoView({ behavior:"smooth", block:"start" }); }
   window.mgToggle = mgToggle; window.mgInput = mgInput; window.mgKey = mgKey; window.mgOpen = mgOpen;
+  window.select = select; window.openWard = openWard; window.setFMode = setFMode;
+  window.openMasterSlip = openMasterSlip; window.openAddToFamilyModal = openAddToFamilyModal;
 
   /* MASTER 5 IMPROVEMENTS JS ENGINE */
 
@@ -3064,7 +3082,9 @@ if ($("slipimgbtn")) {
     var amPct = totals.total ? ((totals["Arya Maratha"] / totals.total) * 100).toFixed(1) : "0";
     var vPct = totals.total ? ((totals.Vysya / totals.total) * 100).toFixed(1) : "0";
     var rPct = totals.total ? ((totals.Reddy / totals.total) * 100).toFixed(1) : "0";
-    var hPct = totals.total ? (((totals.Hindu + totals.Other + totals.Christian) / totals.total) * 100).toFixed(1) : "0";
+    var othSum = totals.Hindu + totals.Other + totals.Christian;
+    var hPct = totals.total ? ((othSum / totals.total) * 100).toFixed(1) : "0";
+    var uPct = totals.total ? ((totals.unassigned / totals.total) * 100).toFixed(1) : "0";
 
     var kpiWrap = document.createElement("div");
     kpiWrap.className = "caste-kpi-grid";
@@ -3089,11 +3109,9 @@ if ($("slipimgbtn")) {
         '<div class="caste-kpi-val">' + totals.Reddy.toLocaleString("en-IN") + '</div>' +
         '<div class="caste-kpi-sub">' + rPct + '% constituency share</div>' +
       '</div>' +
-      '<div class="caste-kpi-card" style="--kpi-c:#854d0e">' +
-        '<div class="caste-kpi-title">🟡 హిందూ / ఇతర</div>' +
-        '<div class="caste-kpi-val">' + (totals.Hindu + totals.Other + totals.Christian).toLocaleString("en-IN") + '</div>' +
-        '<div class="caste-kpi-sub">' + hPct + '% constituency share</div>' +
-      '</div>' +
+      (othSum > 0 ?
+        '<div class="caste-kpi-card" style="--kpi-c:#854d0e"><div class="caste-kpi-title">🟡 హిందూ / ఇతర</div><div class="caste-kpi-val">' + othSum.toLocaleString("en-IN") + '</div><div class="caste-kpi-sub">' + hPct + '% constituency share</div></div>' :
+        '<div class="caste-kpi-card" style="--kpi-c:#64748b"><div class="caste-kpi-title">⚪ గుర్తించనివి (Other)</div><div class="caste-kpi-val">' + totals.unassigned.toLocaleString("en-IN") + '</div><div class="caste-kpi-sub">' + uPct + '% constituency share</div></div>') +
       '<div class="caste-kpi-card" style="--kpi-c:#0284c7">' +
         '<div class="caste-kpi-title">👥 మొత్తం ఓటర్లు</div>' +
         '<div class="caste-kpi-val">' + totals.total.toLocaleString("en-IN") + '</div>' +
@@ -3106,15 +3124,15 @@ if ($("slipimgbtn")) {
     subtabs.className = "caste-subtabs";
 
     var tabsList = [
-      ["all", "📊 పూర్తి మ్యాట్రిక్స్ (" + totals.total.toLocaleString("en-IN") + ")"],
-      ["Muslim", "🟢 Muslim (" + totals.Muslim.toLocaleString("en-IN") + ")"],
-      ["Arya Maratha", "🟠 Arya Maratha (" + totals["Arya Maratha"].toLocaleString("en-IN") + ")"],
-      ["Vysya", "🟣 Vysya (" + totals.Vysya.toLocaleString("en-IN") + ")"],
-      ["Reddy", "🔴 Reddy (" + totals.Reddy.toLocaleString("en-IN") + ")"],
-      ["Hindu", "🟡 Hindu (" + totals.Hindu.toLocaleString("en-IN") + ")"],
-      ["Christian", "🔵 Christian (" + totals.Christian.toLocaleString("en-IN") + ")"],
-      ["unassigned", "⚪ Unassigned (" + totals.unassigned.toLocaleString("en-IN") + ")"]
-    ];
+      ["all", "📊 Matrix (" + totals.total.toLocaleString("en-IN") + ")", totals.total],
+      ["Muslim", "🟢 Muslim (" + totals.Muslim.toLocaleString("en-IN") + ")", totals.Muslim],
+      ["Arya Maratha", "🟠 AM (" + totals["Arya Maratha"].toLocaleString("en-IN") + ")", totals["Arya Maratha"]],
+      ["Vysya", "🟣 Vysya (" + totals.Vysya.toLocaleString("en-IN") + ")", totals.Vysya],
+      ["Reddy", "🔴 Reddy (" + totals.Reddy.toLocaleString("en-IN") + ")", totals.Reddy],
+      ["Hindu", "🟡 Hindu (" + totals.Hindu.toLocaleString("en-IN") + ")", totals.Hindu],
+      ["Christian", "🔵 Christian (" + totals.Christian.toLocaleString("en-IN") + ")", totals.Christian],
+      ["unassigned", "⚪ Unassigned (" + totals.unassigned.toLocaleString("en-IN") + ")", totals.unassigned]
+    ].filter(function(p){ return p[0] === "all" || p[2] > 0 || curCasteTab === p[0]; });
 
     tabsList.forEach(function(pair){
       var b = document.createElement("button");
@@ -3144,6 +3162,10 @@ if ($("slipimgbtn")) {
         '<th style="color:#15803d">%</th>' +
         '<th style="color:#c2410c">ఆర్య మరాఠా</th>' +
         '<th style="color:#c2410c">%</th>' +
+        '<th style="color:#7e22ce">వైశ్య</th>' +
+        '<th style="color:#7e22ce">%</th>' +
+        '<th style="color:#b91c1c">రెడ్డి</th>' +
+        '<th style="color:#b91c1c">%</th>' +
         '<th style="color:#854d0e">హిందూ</th>' +
         '<th style="color:#1d4ed8">క్రైస్తవ</th>' +
         '<th>ఇతర</th>' +
@@ -3212,11 +3234,10 @@ if ($("slipimgbtn")) {
         var w = cell.getAttribute("data-w");
         var c = cell.getAttribute("data-c");
         if (!c) return;
-        setFMode(0);
+        fsearch.value = ""; if ($("fsearch_clr")) $("fsearch_clr").style.display = "none";
         casteFilter = c;
-        if (w) findState.ward = +w;
-        renderCasteChips();
-        runSearch("");
+        setFMode(0);
+        if (w) { findState.ward = +w; renderFindRollup(); }
       });
     } else {
       // Individual Caste Deep-Dive Ranked Grid
@@ -3251,11 +3272,12 @@ if ($("slipimgbtn")) {
         '</div>';
 
         card.querySelector(".cward-btn-view").addEventListener("click", function(){
-          setFMode(0);
+          var targetW = w;
+          fsearch.value = ""; if ($("fsearch_clr")) $("fsearch_clr").style.display = "none";
           casteFilter = cf;
-          findState.ward = w;
-          renderCasteChips();
-          runSearch("");
+          setFMode(0);
+          findState.ward = targetW;
+          renderFindRollup();
         });
 
         grid.appendChild(card);
@@ -3457,12 +3479,15 @@ function renderCrossWardDuplicates(){
     }, 40);
   }
 
-  $("tmcsv").addEventListener("click", function(){
-    $("teammenu").hidden = true;
+  function openMasterCSVModal(){
+    if ($("teammenu")) $("teammenu").hidden = true;
+    if ($("kmenu")) $("kmenu").style.display = "none";
     var m = $("mcsvm");
     if (!m._inited){ initMasterCSVModal(); m._inited = true; }
     m.style.display = "flex";
-  });
+  }
+  $("tmcsv").addEventListener("click", openMasterCSVModal);
+  if ($("tmcsv2")) $("tmcsv2").addEventListener("click", openMasterCSVModal);
 
   /* ================= 5. CONSTITUENCY WHATSAPP BROADCAST ================= */
   function generateConstituencyReport(){
@@ -3522,48 +3547,6 @@ function renderCrossWardDuplicates(){
   
 })();
 </script>
-
-<div id="slipm" class="slipmodal" style="display:none">
-  <div class="slipcard">
-    <div class="sliptop">
-      <div class="sliplogo" id="sliplogo">పామూరు గ్రామ పంచాయతీ ఎన్నికలు - 2026</div>
-      <button type="button" id="slipx" class="slipclose">×</button>
-    </div>
-    <div id="slipbadges_box" class="slipbadges"></div>
-    <div id="slipbody" class="slipbody"></div>
-    <div class="slipactions">
-      <button type="button" id="slipprint" class="slipbtn-print"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> PDF డౌన్‌లోడ్</button>
-      <button type="button" id="slipimgbtn" class="slipbtn-img"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> స్లిప్ షేర్ (Share)</button>
-      <button type="button" id="slipwa" class="slipbtn-wa"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ffffff" style="vertical-align:middle;display:inline-block"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg> వాట్సాప్‌లో పంపు</button>
-    </div>
-  </div>
-</div>
-
-<script>if(typeof navigator !== 'undefined' && 'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
-
-<!-- Floating Ward Navigation Switcher (Active when a ward is open) -->
-<div id="float_ward_bar" class="float-ward-bar" style="display:none">
-  <button type="button" id="fw_prev" class="fw-navbtn" title="మునుపటి వార్డు">← Prev</button>
-  <button type="button" id="fw_cur" class="fw-curbtn" title="వార్డును రీలోడ్ చేయండి">
-    <span id="fw_label">🏛️ Ward 1</span>
-  </button>
-  <button type="button" id="fw_next" class="fw-navbtn" title="తదుపరి వార్డు">Next →</button>
-  <button type="button" id="fw_close" class="fw-closebtn" title="మూసివేయి">✕</button>
-</div>
-
-<!-- Modal: Polling Booths Directory across all 18 Wards -->
-<div id="booth_modal" class="mmodal-overlay" style="display:none">
-  <div class="mmodal-card" style="max-width:560px">
-    <div class="mmodal-head">
-      <b>🏛️ పామూరు 18 వార్డుల పోలింగ్ కేంద్రాలు (Polling Stations)</b>
-      <button type="button" id="booth_close" class="mmodal-close">×</button>
-    </div>
-    <div style="font-size:12px;color:#64748b;margin-bottom:12px">
-      తేదీ: <b>26/11/2026</b> (ఉదయం 7:00 నుండి మధ్యాహ్నం 1:00 వరకు) · మొత్తం 18 పోలింగ్ బూత్‌లు
-    </div>
-    <div id="booth_list" class="booth-list-wrap"></div>
-  </div>
-</div>
 
 </body>
 </html>

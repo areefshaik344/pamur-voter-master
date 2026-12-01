@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pamur-master-v17';
+const CACHE_NAME = 'pamur-master-v18';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(['./', 'index.html', 'pamur-index.json']).catch(() => {});
+      return cache.addAll(['./', 'index.html', 'manifest.json', 'icon.svg', 'pamur-index.json', 'pamur-phones.json']).catch(() => {});
     })
   );
   self.skipWaiting();
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (e) => {
           }
           return fRes;
         })
-        .catch(() => caches.match(e.request, { ignoreSearch: true }))
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then((c) => c || (e.request.mode === 'navigate' ? caches.match('index.html', { ignoreSearch: true }) : null)))
     );
     return;
   }

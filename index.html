@@ -559,8 +559,21 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 
 .finder { padding: 10px 12px 8px !important; }
 .finder .flabel { display: none; }
-.ftabs { gap: 6px !important; margin-bottom: 8px !important; padding: 0 0 2px !important; }
-.ftab { padding: 6px 12px !important; font-size: 12px !important; }
+.ftabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; gap: 6px !important; margin-bottom: 8px !important; padding: 0 0 2px !important; }
+.ftabs::-webkit-scrollbar { display: none !important; }
+.ftab { flex: 0 0 auto !important; white-space: nowrap !important; padding: 6px 11px !important; font-size: 12px !important; }
+.cfam-topbar { flex-wrap: wrap !important; gap: 8px !important; }
+.wempty-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12px; font-weight: 700; }
+.wempty-chip button { border: none; background: #047857; color: #fff; font: inherit; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 7px; cursor: pointer; }
+.fam-pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; max-height: 130px; overflow-y: auto; }
+.fam-pick-pill { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.fam-pick-pill:hover, .fam-pick-pill:active { background: #e6f4ee; border-color: #059669; color: #047857; }
+.fam-search-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.fam-search-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-size: 12px; }
+.fam-search-add { border: none; background: #059669; color: #fff; border-radius: 7px; padding: 5px 10px; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
+.fam-modal-in { width: 100%; box-sizing: border-box; height: 40px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13.5px; outline: none; }
+.fam-modal-in:focus { border-color: #059669; }
+.fam-modal-err { color: #b91c1c; font-size: 12px; font-weight: 700; margin-top: 6px; min-height: 16px; }
 
 /* Fix search icon overlapping placeholder text! */
 .fsearch-wrap { position: relative; display: flex; align-items: center; width: 100%; }
@@ -836,6 +849,17 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   </div>
 </div>
 
+<!-- Modal: Cross-Ward Family Action Dialog (replaces native prompt/confirm/alert) -->
+<div id="fam_modal" class="mmodal-overlay" style="display:none">
+  <div class="mmodal-card" style="max-width:440px">
+    <div class="mmodal-head">
+      <b id="fam_modal_title">సమైక్య కుటుంబం</b>
+      <button type="button" id="fam_modal_close" class="mmodal-close">×</button>
+    </div>
+    <div id="fam_modal_body"></div>
+  </div>
+</div>
+
 <!-- Modal: Constituency WhatsApp Campaign Report -->
 <div id="repmodal" class="mmodal-overlay" style="display:none">
   <div class="mmodal-card">
@@ -1055,11 +1079,29 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     b.addEventListener("click", function(){ pendingJump = null; select(w); });
     chipsBox.appendChild(b); chipEls[w] = b; chipBadges[w] = b.querySelector(".mb");
   });
-  $("wsearch").addEventListener("input", function(){
-    var q = this.value.trim();
+  var wEmptyEl = document.createElement("div");
+  wEmptyEl.id = "wsearch_empty";
+  wEmptyEl.className = "wempty-chip";
+  wEmptyEl.style.display = "none";
+  chipsBox.appendChild(wEmptyEl);
+  function filterWardChips(q){
+    var shown = 0;
     WARDS.forEach(function(w){
-      chipEls[w].style.display = (!q || String(w).indexOf(q)===0) ? "" : "none";
+      var vis = (!q || String(w).indexOf(q)===0);
+      chipEls[w].style.display = vis ? "" : "none";
+      if (vis) shown++;
     });
+    if (shown === 0 && q){
+      wEmptyEl.innerHTML = '<span>No ward matches “' + esc(q) + '”</span><button type="button" id="wsearch_reset">Show all</button>';
+      wEmptyEl.style.display = "inline-flex";
+      var rb = $("wsearch_reset");
+      if (rb) rb.onclick = function(){ $("wsearch").value = ""; filterWardChips(""); };
+    } else {
+      wEmptyEl.style.display = "none";
+    }
+  }
+  $("wsearch").addEventListener("input", function(){
+    filterWardChips(this.value.trim());
   });
 
   function activeIframe(){
@@ -1069,6 +1111,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   function select(w){
     curWard = w;
     Object.keys(chipEls).forEach(function(k){ chipEls[k].classList.toggle("on", +k === w); });
+    if (chipEls[w] && chipEls[w].scrollIntoView) { try { chipEls[w].scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" }); } catch(e){} }
     unlockWard(w);
     try{ sessionStorage.setItem("pamurMasterLastWard", String(w)); }catch(e){}
     updateFloatingWardBar(w);
@@ -1199,12 +1242,18 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   }
 
   function setFMode(m){
+    var prevMode = fmode;
     fmode = m;
     $("ftab0").classList.toggle("on", m === 0);
     $("ftab1").classList.toggle("on", m === 1);
     $("ftab2").classList.toggle("on", m === 2);
     if ($("ftab3")) $("ftab3").classList.toggle("on", m === 3);
     if ($("ftab4")) $("ftab4").classList.toggle("on", m === 4);
+    var activeTabId = m===0 ? "ftab0" : m===1 ? "ftab1" : m===2 ? "ftab2" : m===3 ? "ftab3" : "ftab4";
+    var activeTabEl = $(activeTabId);
+    if (activeTabEl && activeTabEl.scrollIntoView) { try { activeTabEl.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" }); } catch(e){} }
+    if ((m === 4 || prevMode === 4) && prevMode !== m) { fsearch.value = ""; }
+    if ($("fsearch_clr")) $("fsearch_clr").style.display = fsearch.value.length > 0 ? "flex" : "none";
 
     var fWrap = document.querySelector(".fsearch-wrap");
     if (fWrap) fWrap.style.display = (m === 2 || m === 3) ? "none" : "";
@@ -1552,6 +1601,8 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     pendingJump = s;
     fsearch.value = ""; setFMode(0);   // clear the finder, hand off to the ward
     select(w);
+    var st = $("stage");
+    if (st && st.scrollIntoView) { try { st.scrollIntoView({ behavior:"smooth", block:"start" }); } catch(e){} }
   }
 
   
@@ -1638,63 +1689,221 @@ function getMasterWardSymbol(w) {
     renderCrossWardFamilies(famSearchQ);
   }
 
+  var famModalEl = $("fam_modal"), famModalTitle = $("fam_modal_title"), famModalBody = $("fam_modal_body");
+  function closeFamModal(){ if (famModalEl) famModalEl.style.display = "none"; }
+  if ($("fam_modal_close")) $("fam_modal_close").onclick = closeFamModal;
+  if (famModalEl) famModalEl.onclick = function(ev){ if (ev.target === famModalEl) closeFamModal(); };
+  function openFamModal(title, html, setupFn){
+    if (!famModalEl || !famModalTitle || !famModalBody) return;
+    famModalTitle.textContent = title;
+    famModalBody.innerHTML = html;
+    famModalEl.style.display = "flex";
+    if (setupFn) setupFn(famModalBody);
+  }
+
   function deleteCrossFamily(fName){
-    if (!confirm("Are you sure you want to delete family “" + fName + "”?")) return;
-    var fams = getCrossFamilies();
-    var members = fams[fName] || [];
-    members.forEach(function(m){
-      try {
-        var wFams = JSON.parse(localStorage.getItem("pamur" + m.w + "fams") || "{}");
-        delete wFams[String(m.s)];
-        localStorage.setItem("pamur" + m.w + "fams", JSON.stringify(wFams));
-      } catch(e){}
-    });
-    delete fams[fName];
-    saveCrossFamilies(fams);
-    toast("Family deleted");
-    renderCrossWardFamilies(famSearchQ);
+    openFamModal("🗑️ కుటుంబం తొలగించండి",
+      '<p style="margin:0 0 14px;font-size:13.5px;color:#334155">“<b>' + esc(fName) + '</b>” సమైక్య కుటుంబాన్ని తొలగించాలా? ఈ చర్యను రద్దు చేయలేరు.</p>' +
+      '<div style="display:flex;gap:8px">' +
+        '<button type="button" class="rep-btn-copy fm_cancel" style="flex:1">రద్దు (Cancel)</button>' +
+        '<button type="button" id="fm_confirm" style="flex:1;height:42px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:13px;cursor:pointer">తొలగించు (Delete)</button>' +
+      '</div>',
+      function(body){
+        body.querySelector(".fm_cancel").onclick = closeFamModal;
+        body.querySelector("#fm_confirm").onclick = function(){
+          var fams = getCrossFamilies();
+          var members = fams[fName] || [];
+          members.forEach(function(m){
+            try {
+              var wFams = JSON.parse(localStorage.getItem("pamur" + m.w + "fams") || "{}");
+              delete wFams[String(m.s)];
+              localStorage.setItem("pamur" + m.w + "fams", JSON.stringify(wFams));
+            } catch(e){}
+          });
+          delete fams[fName];
+          saveCrossFamilies(fams);
+          closeFamModal();
+          toast("Family deleted");
+          renderCrossWardFamilies(famSearchQ);
+        };
+      }
+    );
   }
 
   function renameCrossFamily(oldName){
-    var newName = prompt("Enter new family name:", oldName);
-    if (!newName || newName.trim() === "" || newName.trim() === oldName) return;
-    newName = newName.trim();
-    var fams = getCrossFamilies();
-    if (fams[newName] && !confirm("Family “" + newName + "” already exists. Merge members?")) return;
-
-    var members = fams[oldName] || [];
-    if (!fams[newName]) fams[newName] = [];
-    members.forEach(function(m){
-      if (!fams[newName].some(function(x){ return x.w === m.w && x.s === m.s; })) {
-        fams[newName].push(m);
+    openFamModal("✏️ కుటుంబం పేరు మార్చండి",
+      '<input id="fm_rename_in" class="fam-modal-in" value="' + esc(oldName) + '" placeholder="కొత్త కుటుంబం పేరు">' +
+      '<div id="fm_rename_err" class="fam-modal-err"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button type="button" class="rep-btn-copy fm_cancel" style="flex:1">రద్దు</button>' +
+        '<button type="button" id="fm_save" class="mmodal-go" style="flex:1.2;margin-top:0;height:42px">సేవ్ చేయండి</button>' +
+      '</div>',
+      function(body){
+        var inp = body.querySelector("#fm_rename_in"), err = body.querySelector("#fm_rename_err");
+        setTimeout(function(){ try{ inp.focus(); inp.select(); }catch(e){} }, 40);
+        body.querySelector(".fm_cancel").onclick = closeFamModal;
+        function applyRename(forceMerge){
+          var newName = (inp.value || "").trim();
+          if (!newName){ err.textContent = "పేరు ఖాళీగా ఉండకూడదు."; return; }
+          if (newName === oldName){ closeFamModal(); return; }
+          var fams = getCrossFamilies();
+          if (fams[newName] && !forceMerge){
+            err.innerHTML = '“' + esc(newName) + '” ఇప్పటికే ఉంది. <button type="button" id="fm_merge_btn" style="margin-left:6px;border:none;background:#047857;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">విలీనం చేయండి (Merge)</button>';
+            body.querySelector("#fm_merge_btn").onclick = function(){ applyRename(true); };
+            return;
+          }
+          var members = fams[oldName] || [];
+          if (!fams[newName]) fams[newName] = [];
+          members.forEach(function(m){
+            if (!fams[newName].some(function(x){ return x.w === m.w && x.s === m.s; })) fams[newName].push(m);
+            try {
+              var wFams = JSON.parse(localStorage.getItem("pamur" + m.w + "fams") || "{}");
+              wFams[String(m.s)] = newName;
+              localStorage.setItem("pamur" + m.w + "fams", JSON.stringify(wFams));
+            } catch(e){}
+          });
+          delete fams[oldName];
+          saveCrossFamilies(fams);
+          closeFamModal();
+          toast("Family renamed to " + newName);
+          renderCrossWardFamilies(famSearchQ);
+        }
+        body.querySelector("#fm_save").onclick = function(){ applyRename(false); };
+        inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); applyRename(false); } });
       }
-      try {
-        var wFams = JSON.parse(localStorage.getItem("pamur" + m.w + "fams") || "{}");
-        wFams[String(m.s)] = newName;
-        localStorage.setItem("pamur" + m.w + "fams", JSON.stringify(wFams));
-      } catch(e){}
-    });
-    delete fams[oldName];
-    saveCrossFamilies(fams);
-    toast("Family renamed to " + newName);
-    renderCrossWardFamilies(famSearchQ);
+    );
   }
 
-  // Open Add to Family prompt/modal
   function openAddToFamilyModal(w, s){
     var r = (idxBySerial && idxBySerial[w + "_" + s]) || { w:w, s:s, n:"Voter #" + s };
     var fams = getCrossFamilies();
     var existingNames = Object.keys(fams);
+    var pillsHtml = existingNames.length
+      ? '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-top:8px">ఉన్న కుటుంబాలు (క్లిక్ చేసి చేర్చండి):</div><div class="fam-pill-list">' +
+        existingNames.map(function(n){ return '<button type="button" class="fam-pick-pill" data-fn="' + esc(n) + '">' + esc(n) + ' (' + (fams[n]||[]).length + ')</button>'; }).join("") +
+        '</div>'
+      : '';
 
-    var promptMsg = "ఓటరును సమైక్య కుటుంబంలో చేర్చండి:\n" + r.n + " (Ward " + w + " #" + s + ")\n\n";
-    if (existingNames.length > 0) {
-      promptMsg += "ఉన్న కుటుంబాలు:\n" + existingNames.slice(0, 10).map(function(n, idx){ return (idx+1) + ". " + n; }).join("\n") + "\n\n";
-    }
-    promptMsg += "కుటుంబం పేరు టైప్ చేయండి (లేదా కొత్త పేరు నమోదు చేయండి):";
+    openFamModal("👨‍👩‍👧‍👦 సమైక్య కుటుంబంలో చేర్చు",
+      '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12.5px">' +
+        '<span class="fw">Ward ' + w + '</span> <b>#' + s + ' · ' + esc(r.n) + '</b>' +
+        (r.h ? '<div style="font-size:11px;color:#475569;margin-top:2px">House ' + esc(r.h) + (r.e ? ' · ' + esc(r.e) : '') + '</div>' : '') +
+      '</div>' +
+      pillsHtml +
+      '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px">లేదా కొత్త కుటుంబం పేరు టైప్ చేయండి:</div>' +
+      '<input id="fm_add_in" class="fam-modal-in" placeholder="ఉదా: షేక్ అరీఫ్ కుటుంబం">' +
+      '<div id="fm_add_err" class="fam-modal-err"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button type="button" class="rep-btn-copy fm_cancel" style="flex:1">రద్దు</button>' +
+        '<button type="button" id="fm_go" class="mmodal-go" style="flex:1.3;margin-top:0;height:42px">చేర్చండి (Add)</button>' +
+      '</div>',
+      function(body){
+        var inp = body.querySelector("#fm_add_in"), err = body.querySelector("#fm_add_err");
+        setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 40);
+        body.querySelector(".fm_cancel").onclick = closeFamModal;
+        body.querySelectorAll(".fam-pick-pill").forEach(function(b){
+          b.onclick = function(){
+            var fn = b.getAttribute("data-fn");
+            addVoterToCrossFamily(w, s, fn);
+            closeFamModal();
+            if (fmode === 4) renderCrossWardFamilies(famSearchQ);
+          };
+        });
+        function submit(){
+          var fn = (inp.value || "").trim();
+          if (!fn){ err.textContent = "దయచేసి కుటుంబం పేరు నమోదు చేయండి."; return; }
+          addVoterToCrossFamily(w, s, fn);
+          closeFamModal();
+          if (fmode === 4) renderCrossWardFamilies(famSearchQ);
+        }
+        body.querySelector("#fm_go").onclick = submit;
+        inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); submit(); } });
+      }
+    );
+  }
 
-    var fName = prompt(promptMsg);
-    if (!fName || !fName.trim()) return;
-    addVoterToCrossFamily(w, s, fName.trim());
+  function openNewFamilyModal(){
+    openFamModal("➕ కొత్త సమైక్య కుటుంబం",
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px">వివిధ వార్డులలోని సభ్యులను ఒకే కుటుంబంగా లింక్ చేయడానికి కుటుంబం పేరు ఇవ్వండి.</div>' +
+      '<input id="fm_new_in" class="fam-modal-in" placeholder="కుటుంబం పేరు నమోదు చేయండి">' +
+      '<div id="fm_new_err" class="fam-modal-err"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button type="button" class="rep-btn-copy fm_cancel" style="flex:1">రద్దు</button>' +
+        '<button type="button" id="fm_create" class="mmodal-go" style="flex:1.2;margin-top:0;height:42px">సృష్టించు (Create)</button>' +
+      '</div>',
+      function(body){
+        var inp = body.querySelector("#fm_new_in"), err = body.querySelector("#fm_new_err");
+        setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 40);
+        body.querySelector(".fm_cancel").onclick = closeFamModal;
+        function create(){
+          var fn = (inp.value || "").trim();
+          if (!fn){ err.textContent = "కుటుంబం పేరు ఖాళీగా ఉండకూడదు."; return; }
+          var fams = getCrossFamilies();
+          if (fams[fn]){ err.textContent = "ఈ పేరుతో కుటుంబం ఇప్పటికే ఉంది."; return; }
+          fams[fn] = [];
+          saveCrossFamilies(fams);
+          closeFamModal();
+          toast("Created family " + fn);
+          renderCrossWardFamilies(famSearchQ);
+        }
+        body.querySelector("#fm_create").onclick = create;
+        inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); create(); } });
+      }
+    );
+  }
+
+  function openAddMemberToFamilyModal(fName){
+    openFamModal("➕ " + fName + " లో సభ్యుడిని చేర్చు",
+      '<div style="font-size:12px;color:#475569;margin-bottom:6px">పేరు, వార్డు+సీరియల్ (ఉదా: <b>9 7353</b>), ఇంటి నం లేదా EPIC ID ద్వారా శోధించండి:</div>' +
+      '<input id="fm_mem_q" class="fam-modal-in" placeholder="పేరు · 9 7353 · EPIC ID">' +
+      '<div id="fm_mem_res" class="fam-search-list"><div style="font-size:12px;color:#64748b;padding:10px;text-align:center">కనీసం 2 అక్షరాలు టైప్ చేయండి...</div></div>',
+      function(body){
+        var qIn = body.querySelector("#fm_mem_q"), resBox = body.querySelector("#fm_mem_res");
+        setTimeout(function(){ try{ qIn.focus(); }catch(e){} }, 40);
+        function runMemSearch(){
+          var raw = (qIn.value || "").trim().toLowerCase();
+          if (!IDX){ resBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;text-align:center">ఇండెక్స్ లోడ్ అవుతోంది...</div>'; return; }
+          if (raw.length < 2){ resBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;text-align:center">కనీసం 2 అక్షరాలు టైప్ చేయండి...</div>'; return; }
+          var parts = raw.split(/[,\s]+/).filter(Boolean);
+          var hits = [];
+          if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1]) && idxBySerial[+parts[0] + "_" + (+parts[1])]){
+            hits.push(idxBySerial[+parts[0] + "_" + (+parts[1])]);
+          } else {
+            for (var i = 0; i < IDX.length && hits.length < 25; i++){
+              var rec = IDX[i];
+              var hay = rec._q + " w" + rec.w + " " + rec.w;
+              var ok = true;
+              for (var t = 0; t < parts.length; t++){ if (hay.indexOf(parts[t]) === -1){ ok = false; break; } }
+              if (ok) hits.push(rec);
+            }
+          }
+          if (!hits.length){ resBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;text-align:center">ఏ ఓటరు దొరకలేదు.</div>'; return; }
+          resBox.innerHTML = "";
+          var curFams = getCrossFamilies();
+          var curMems = curFams[fName] || [];
+          hits.forEach(function(rec){
+            var already = curMems.some(function(m){ return m.w === rec.w && m.s === rec.s; });
+            var row = document.createElement("div");
+            row.className = "fam-search-row";
+            row.innerHTML =
+              '<div style="min-width:0;flex:1"><div><span class="fw">W' + rec.w + '</span> <b>#' + rec.s + ' · ' + esc(rec.n) + '</b></div>' +
+              '<div style="font-size:11px;color:#64748b">' + esc(rec.h || "-") + ' · ' + esc(rec.e || "-") + (rec.rn ? ' · s/o ' + esc(rec.rn) : '') + '</div></div>' +
+              '<button type="button" class="fam-search-add"' + (already ? ' disabled style="background:#94a3b8;cursor:default"' : '') + '>' + (already ? '✓ ఉన్నారు' : '+ చేర్చు') + '</button>';
+            if (!already){
+              row.querySelector(".fam-search-add").onclick = function(){
+                addVoterToCrossFamily(rec.w, rec.s, fName);
+                this.textContent = "✓ చేర్చబడింది";
+                this.disabled = true;
+                this.style.background = "#047857";
+                renderCrossWardFamilies(famSearchQ);
+              };
+            }
+            resBox.appendChild(row);
+          });
+        }
+        qIn.addEventListener("input", runMemSearch);
+      }
+    );
   }
 
   // Renders Cross-Ward Families Tab
@@ -1704,7 +1913,6 @@ function getMasterWardSymbol(w) {
     var wrap = document.createElement("div");
     wrap.className = "cfam-wrap";
 
-    // Top action bar
     var topBar = document.createElement("div");
     topBar.className = "cfam-topbar";
     topBar.innerHTML =
@@ -1712,21 +1920,11 @@ function getMasterWardSymbol(w) {
       '<button type="button" class="cfam-newbtn" id="cfam_newbtn">➕ కొత్త కుటుంబం (New Family)</button>';
     wrap.appendChild(topBar);
 
-    topBar.querySelector("#cfam_newbtn").addEventListener("click", function(){
-      var fName = prompt("కొత్త సమైక్య కుటుంబం పేరు నమోదు చేయండి:");
-      if (!fName || !fName.trim()) return;
-      var fams = getCrossFamilies();
-      if (fams[fName.trim()]) { alert("ఈ పేరుతో కుటుంబం ఇప్పటికే ఉంది."); return; }
-      fams[fName.trim()] = [];
-      saveCrossFamilies(fams);
-      toast("Created family " + fName.trim());
-      renderCrossWardFamilies();
-    });
+    topBar.querySelector("#cfam_newbtn").addEventListener("click", openNewFamilyModal);
 
     var fams = getCrossFamilies();
     var fNames = Object.keys(fams);
 
-    // Auto-seed sample cross-ward families from known houses if registry is currently empty
     if (fNames.length === 0) {
       var sampleEmpty = document.createElement("div");
       sampleEmpty.className = "frow empty";
@@ -1737,7 +1935,6 @@ function getMasterWardSymbol(w) {
       return;
     }
 
-    // Filter families if search query
     var filteredNames = fNames.filter(function(name){
       if (!famSearchQ) return true;
       if (name.toLowerCase().includes(famSearchQ)) return true;
@@ -1763,7 +1960,6 @@ function getMasterWardSymbol(w) {
       var fCard = document.createElement("div");
       fCard.className = "cfam-card";
 
-      // Calculate ward distribution
       var wardDist = {};
       members.forEach(function(m){ wardDist[m.w] = (wardDist[m.w] || 0) + 1; });
       var wardPillsHtml = Object.keys(wardDist).map(function(w){
@@ -1817,57 +2013,30 @@ function getMasterWardSymbol(w) {
           '</div>';
 
         mRow.querySelector(".cfam-rmbtn").addEventListener("click", function(){
-          if (confirm("Remove “" + rec.n + "” from " + fName + "?")) {
-            removeVoterFromCrossFamily(m.w, m.s, fName);
-          }
+          openFamModal("సభ్యుడిని తొలగించండి",
+            '<p style="margin:0 0 14px;font-size:13.5px;color:#334155">“<b>' + esc(rec.n) + '</b>” ని <b>' + esc(fName) + '</b> నుండి తొలగించాలా?</p>' +
+            '<div style="display:flex;gap:8px">' +
+              '<button type="button" class="rep-btn-copy fm_cancel" style="flex:1">రద్దు</button>' +
+              '<button type="button" id="fm_rm" style="flex:1;height:42px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:13px;cursor:pointer">తొలగించు</button>' +
+            '</div>',
+            function(body){
+              body.querySelector(".fm_cancel").onclick = closeFamModal;
+              body.querySelector("#fm_rm").onclick = function(){
+                closeFamModal();
+                removeVoterFromCrossFamily(m.w, m.s, fName);
+              };
+            }
+          );
         });
 
         mList.appendChild(mRow);
       });
 
-      // Actions event listeners
-      fCard.querySelector(".cfam-slipbtn").addEventListener("click", function(){
-        openCrossWardFamilySlip(fName, members);
-      });
-
-      fCard.querySelector(".cfam-wabtn").addEventListener("click", function(){
-        shareCrossWardFamilyWhatsApp(fName, members);
-      });
-
-      fCard.querySelector(".cfam-addbtn").addEventListener("click", function(){
-        var input = prompt("చేర్చవలసిన ఓటరు వివరాలు (వార్డు, సీరియల్ నంబర్):\nఉదాహరణ: 5, 3868 (లేదా EPIC ID)");
-        if (!input || !input.trim()) return;
-        input = input.trim();
-        var parts = input.split(/[,\s]+/).filter(Boolean);
-        var targetW = null, targetS = null;
-
-        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-          targetW = +parts[0];
-          targetS = +parts[1];
-        } else {
-          // Search by EPIC or serial across index
-          var found = IDX.find(function(x){ return x.e && x.e.toLowerCase() === input.toLowerCase(); });
-          if (found) {
-            targetW = found.w;
-            targetS = found.s;
-          }
-        }
-
-        if (targetW && targetS) {
-          addVoterToCrossFamily(targetW, targetS, fName);
-          renderCrossWardFamilies(famSearchQ);
-        } else {
-          alert("సరైన వార్డు మరియు సీరియల్ నంబర్ గుర్తించబడలేదు.");
-        }
-      });
-
-      fCard.querySelector(".cfam-editbtn").addEventListener("click", function(){
-        renameCrossFamily(fName);
-      });
-
-      fCard.querySelector(".cfam-delbtn").addEventListener("click", function(){
-        deleteCrossFamily(fName);
-      });
+      fCard.querySelector(".cfam-slipbtn").addEventListener("click", function(){ openCrossWardFamilySlip(fName, members); });
+      fCard.querySelector(".cfam-wabtn").addEventListener("click", function(){ shareCrossWardFamilyWhatsApp(fName, members); });
+      fCard.querySelector(".cfam-addbtn").addEventListener("click", function(){ openAddMemberToFamilyModal(fName); });
+      fCard.querySelector(".cfam-editbtn").addEventListener("click", function(){ renameCrossFamily(fName); });
+      fCard.querySelector(".cfam-delbtn").addEventListener("click", function(){ deleteCrossFamily(fName); });
 
       wrap.appendChild(fCard);
     });
@@ -1876,9 +2045,61 @@ function getMasterWardSymbol(w) {
     fres.classList.add("show");
   }
 
+  function renderCrossWardFamilySlipCanvas(fName, fRecs) {
+    var width = 640;
+    var rowH = 82;
+    var height = Math.max(520, 260 + fRecs.length * rowH + 100);
+    var canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(20, 20, width - 40, height - 40, 24); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#14532d";
+    ctx.beginPath(); ctx.roundRect(20, 20, width - 40, 88, [24, 24, 0, 0]); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 22px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("పామూరు సమైక్య కుటుంబ ఓటరు స్లిప్ - 2026", width / 2, 56);
+    ctx.font = "600 14px system-ui, sans-serif";
+    ctx.fillStyle = "#bbf7d0";
+    ctx.fillText(fName + " (" + fRecs.length + " ఓట్లు) · 26/11/2026 · 7 AM – 1 PM", width / 2, 86);
+
+    var curY = 132;
+    fRecs.forEach(function(r, idx){
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(38, curY, width - 76, 72, 12); ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#047857"; ctx.font = "bold 13px system-ui";
+      ctx.fillText((idx + 1) + ". Ward " + r.w + " · #" + r.s + "   |   " + r.n, 54, curY + 26);
+
+      ctx.fillStyle = "#475569"; ctx.font = "500 12px system-ui";
+      ctx.fillText("ఇంటి నం: " + (r.h || "-") + " · EPIC: " + (r.e || "-") + (r.rn ? " · బంధువు: " + r.rn : ""), 54, curY + 46);
+
+      ctx.fillStyle = "#be185d"; ctx.font = "600 11.5px system-ui";
+      ctx.fillText("✂️ సర్పంచ్ + వార్డు బూత్: పామూరు వార్డు " + r.w + " పోలింగ్ కేంద్రం", 54, curY + 64);
+
+      curY += rowH;
+    });
+
+    var fY = height - 96;
+    ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#bbf7d0"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(38, fY, width - 76, 56, 12); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#15803d"; ctx.font = "bold 13px system-ui";
+    ctx.fillText("పోలింగ్ కేంద్రానికి వెళ్ళేటప్పుడు ఏదైనా గుర్తింపు కార్డు వెంట తీసుకెళ్ళండి.", width / 2, fY + 34);
+    return canvas;
+  }
+
   // Cross-Ward Family Slip Modal
   function openCrossWardFamilySlip(fName, members){
-    if (!members || members.length === 0){ alert("ఈ కుటుంబంలో ఓటర్లు లేరు."); return; }
+    if (!members || members.length === 0){ toast("ఈ కుటుంబంలో ఓటర్లు లేరు — ముందుగా సభ్యులను చేర్చండి."); return; }
 
     var fRecs = members.map(function(m){
       return (idxBySerial && idxBySerial[m.w + "_" + m.s]) || { w: m.w, s: m.s, n: "Voter #" + m.s, rn: "", h: "-", e: "-" };
@@ -1899,7 +2120,7 @@ function getMasterWardSymbol(w) {
 
     var membersHtml = '<div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #cbd5e1">కుటుంబ సభ్యుల పోలింగ్ వివరాలు:</div>';
 
-    fRecs.forEach(function(r, idx){
+    fRecs.forEach(function(r){
       var sym = getMasterWardSymbol(r.w);
       membersHtml +=
         '<div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,0.03)">' +
@@ -1920,16 +2141,55 @@ function getMasterWardSymbol(w) {
 
     $("slipbody").innerHTML = membersHtml;
 
-    // Wire up slip buttons for family
-    $("slipwa").onclick = function(){
-      shareCrossWardFamilyWhatsApp(fName, members);
+    $("slipwa").onclick = function(){ shareCrossWardFamilyWhatsApp(fName, members); };
+
+    $("slipprint").onclick = async function(){
+      var origHtml = $("slipprint").innerHTML;
+      $("slipprint").innerHTML = "⏳ PDF సిద్ధమవుతోంది...";
+      try {
+        var canvas = renderCrossWardFamilySlipCanvas(fName, fRecs);
+        var pdfBlob = buildPdfBlobFromCanvas(canvas);
+        var fileName = "family-slip-" + fName.replace(/[^wఀ-౿-]+/g, "_") + ".pdf";
+        var pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+        if (typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [pdfFile] })){
+          try { await navigator.share({ title: fName + " - Family Slip (PDF)", files: [pdfFile] }); $("slipprint").innerHTML = origHtml; return; }
+          catch(e){ if (e.name === "AbortError"){ $("slipprint").innerHTML = origHtml; return; } }
+        }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(pdfBlob);
+        a.download = fileName;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 1000);
+        if (!('ontouchstart' in window) && typeof window.print === 'function'){ try{ window.print(); }catch(e){} }
+      } catch(err){
+        console.error("Family PDF error:", err);
+        try{ window.print(); }catch(e){}
+      } finally {
+        setTimeout(function(){ $("slipprint").innerHTML = origHtml; }, 1200);
+      }
     };
 
-    $("slipprint").onclick = function(){
-      window.print();
-    };
+    if ($("slipimgbtn")){
+      $("slipimgbtn").style.display = "";
+      $("slipimgbtn").onclick = function(){
+        var canvas = renderCrossWardFamilySlipCanvas(fName, fRecs);
+        canvas.toBlob(async function(blob){
+          if (!blob){ toast("స్లిప్ ఇమేజ్ రూపొందించడంలో లోపం జరిగింది"); return; }
+          var fileName = "family-slip-" + fName.replace(/[^wఀ-౿-]+/g, "_") + ".png";
+          var file = new File([blob], fileName, { type: "image/png" });
+          if (typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [file] })){
+            try { await navigator.share({ title: fName + " - Family Slip", files: [file] }); return; }
+            catch(e){ if (e.name === "AbortError") return; }
+          }
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = fileName;
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 1000);
+        }, "image/png");
+      };
+    }
 
-    $("slipimgbtn").style.display = "none";
     $("slipm").style.display = "flex";
   }
 
@@ -2031,7 +2291,7 @@ async function singleSlipPrintHandler(){
       a.download = fileName;
       document.body.appendChild(a);
       a.click();
-      setTimeout(function(){ try { a.remove(); } catch(e){} }, 300);
+      setTimeout(function(){ try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 1000);
 
       try {
         if (!('ontouchstart' in window) && typeof window.print === 'function') {
@@ -2146,20 +2406,6 @@ function buildPdfBlobFromCanvas(canvas) {
   const part4 = enc.encode(imgFooter + xrefTable + trailer);
 
   return new Blob([part1, part2, jpegBytes, part4], { type: "application/pdf" });
-}
-
-function getActiveSlipCanvas() {
-  if (window._slipMode === 'family') {
-    const famName = window._slipFamily;
-    const fvoters = D.filter(r => fams[r.s] === famName && !(flg[r.s] && flg[r.s].d)).sort((a,b) => a.s - b.s);
-    if (!fvoters.length) return null;
-    return renderFamilySlipCardCanvas(fvoters, famName);
-  } else {
-    const s = window._slipSerial;
-    const r = D.find(x => x.s === s);
-    if (!r) return null;
-    return renderSlipCardCanvas(r);
-  }
 }
 
 
@@ -2383,7 +2629,7 @@ if ($("slipimgbtn")) {
     ctx.fillText("గమనిక: పోలింగ్ కేంద్రానికి వెళ్ళేటప్పుడు ఏదైనా గుర్తింపు కార్డు వెంట తీసుకెళ్ళండి.", width / 2, fY + 70);
 
     canvas.toBlob(async function(blob){
-      if (!blob) return alert("స్లిప్ ఇమేజ్ రూపొందించడంలో లోపం జరిగింది");
+      if (!blob) { toast("స్లిప్ ఇమేజ్ రూపొందించడంలో లోపం జరిగింది"); return; }
       var file = new File([blob], "voter-slip-w" + w + "-" + r.s + ".png", { type: "image/png" });
       var shareTitle = "పామూరు వార్డు " + w + " ఓటరు స్లిప్ #" + r.s;
       var shareText = "🗳️ పామూరు వార్డు " + w + " ఓటరు స్లిప్ #" + r.s + String.fromCharCode(10) +
@@ -2409,7 +2655,8 @@ if ($("slipimgbtn")) {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "voter-slip-w" + w + "-" + r.s + ".png";
-      a.click();
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 1000);
     }, "image/png");
   };
 }
@@ -2754,6 +3001,18 @@ if ($("slipimgbtn")) {
     toast(changed ? "Targets + notes saved on this device" : "No changes to save");
   });
 
+  document.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape") return;
+    if ($("fam_modal") && $("fam_modal").style.display === "flex"){ $("fam_modal").style.display = "none"; return; }
+    if ($("slipm") && $("slipm").style.display === "flex"){ $("slipm").style.display = "none"; return; }
+    if ($("booth_modal") && $("booth_modal").style.display === "flex"){ $("booth_modal").style.display = "none"; return; }
+    if ($("mcsvm") && $("mcsvm").style.display === "flex"){ $("mcsvm").style.display = "none"; return; }
+    if ($("repmodal") && $("repmodal").style.display === "flex"){ $("repmodal").style.display = "none"; return; }
+    if ($("kmenu") && $("kmenu").style.display !== "none"){ $("kmenu").style.display = "none"; }
+    if ($("teammenu") && !$("teammenu").hidden){ $("teammenu").hidden = true; }
+    if ($("tmenu") && !$("tmenu").hidden){ $("tmenu").hidden = true; }
+  });
+
   function applyDeepLink(){
     handleSharedFamilyParam();
     var q = new URLSearchParams(location.search);
@@ -2898,6 +3157,8 @@ if ($("slipimgbtn")) {
     var prevW = w > 1 ? w - 1 : 18;
     var nextW = w < 18 ? w + 1 : 1;
 
+    $("fw_prev").title = "Ward " + prevW;
+    $("fw_next").title = "Ward " + nextW;
     $("fw_prev").onclick = function(){ select(prevW); };
     $("fw_next").onclick = function(){ select(nextW); };
     $("fw_cur").onclick = function(){ select(w); };
@@ -3418,6 +3679,10 @@ function renderCrossWardDuplicates(){
 
     toast("Generating combined CSV for " + selWards.length + " wards...");
     setTimeout(function(){
+      if (phoneDirty) buildPhone();
+      var crossFamByKey = {};
+      var cfAll = getCrossFamilies();
+      for (var cfn in cfAll){ (cfAll[cfn] || []).forEach(function(m){ crossFamByKey[m.w + "_" + m.s] = cfn; }); }
       var marksByWard = {};
       selWards.forEach(function(w){
         marksByWard[w] = {
@@ -3451,13 +3716,13 @@ function renderCrossWardDuplicates(){
             case "g": val = ""; break;
             case "h": val = r.h; break;
             case "e": val = r.e; break;
-            case "fam": val = (wm.fams && wm.fams[s]) || ""; break;
+            case "fam": val = (wm.fams && wm.fams[s]) || crossFamByKey[r.w + "_" + s] || ""; break;
             case "pty": val = (wm.pty && wm.pty[s]) || ""; break;
             case "cst": val = (wm.cst && (wm.cst[s] || wm.cst[String(s)])) || r.c || ""; break;
             case "flg": val = flgStr; break;
             case "tch": val = f.t ? "Teacher" : ""; break;
             case "oos": val = (wm.oos && wm.oos[s]) || ""; break;
-            case "mob": val = (wm.mob && wm.mob[s]) || ""; break;
+            case "mob": val = (wm.mob && wm.mob[s]) || phoneBySerial[r.w + "_" + s] || ""; break;
             case "lmk": val = (wm.lmk && wm.lmk[s]) || ""; break;
           }
           return '"' + String(val==null?"":val).replace(/"/g, '""') + '"';

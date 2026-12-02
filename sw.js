@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pamur-master-v18';
+const CACHE_NAME = 'pamur-master-v19';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

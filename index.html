@@ -1380,13 +1380,21 @@ html, body { max-width: 100vw; overflow-x: hidden; }
         if (tks.length > 0){
           var ph = phoneBySerial[rec.w + "_" + rec.s] || rec._phone || "";
           var phDig = ph ? ph.replace(/\D/g, "") : "";
+          var ph10 = phDig.length >= 10 ? phDig.slice(-10) : phDig;
+          var phVar = phDig ? (" " + ph.toLowerCase() + " " + phDig + (ph10.length === 10 ? (" " + ph10 + " 91" + ph10 + " +91" + ph10) : "")) : "";
           var wTag = " w" + rec.w + " ward" + rec.w + " ward " + rec.w + " " + rec.w;
-          var hay = rec._q + wTag + (ph ? (" " + ph.toLowerCase() + " " + phDig) : "");
-          var match = true;
-          for (var t = 0; t < tks.length; t++){
-            if (hay.indexOf(tks[t]) === -1){ match = false; break; }
+          var hay = rec._q + wTag + phVar;
+          var qPhoneDig = (/^\+?[\d\s\-()]+$/.test(rawQ) ? rawQ.replace(/\D/g, "") : "");
+          if (qPhoneDig.length >= 7){
+            var qPhoneNorm = (qPhoneDig.length > 10 && qPhoneDig.indexOf("91") === 0) ? qPhoneDig.slice(-10) : (qPhoneDig.length === 11 && qPhoneDig.indexOf("0") === 0) ? qPhoneDig.slice(-10) : qPhoneDig;
+            if (hay.indexOf(qPhoneNorm) === -1) continue;
+          } else {
+            var match = true;
+            for (var t = 0; t < tks.length; t++){
+              if (hay.indexOf(tks[t]) === -1){ match = false; break; }
+            }
+            if (!match) continue;
           }
-          if (!match) continue;
         }
         findState.all.push(rec);
         var w = rec.w;
@@ -1546,8 +1554,10 @@ html, body { max-width: 100vw; overflow-x: hidden; }
       if (idxBySerial && idxBySerial[r.w + "_" + r.s]) {
         var rec = idxBySerial[r.w + "_" + r.s];
         rec._phone = r.num;
-        if (rec._q.indexOf(r.dig) === -1) {
-          rec._q += " " + r.num + " " + r.dig;
+        var p10 = r.dig.length >= 10 ? r.dig.slice(-10) : r.dig;
+        var pVar = r.num.toLowerCase() + " " + r.dig + (p10.length === 10 ? (" " + p10 + " 91" + p10 + " +91" + p10) : "");
+        if (rec._q.indexOf(p10 || r.dig) === -1) {
+          rec._q += " " + pVar;
         }
       }
     });
@@ -1557,7 +1567,12 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     if (phoneDirty) buildPhone();
     var dq = String(val||"").replace(/\D/g, "");
     if (dq.length < 4){ fres.classList.remove("show"); fres.innerHTML = ""; return; }
-    var hits = phoneList.filter(function(r){ return r.dig.indexOf(dq) !== -1; });
+    var dqNorm = (dq.length > 10 && dq.indexOf("91") === 0) ? dq.slice(-10) : (dq.length === 11 && dq.indexOf("0") === 0) ? dq.slice(-10) : dq;
+    var hits = phoneList.filter(function(r){
+      var r10 = r.dig.length >= 10 ? r.dig.slice(-10) : r.dig;
+      var rHay = r.dig + (r10.length === 10 ? (" 91" + r10) : "");
+      return rHay.indexOf(dqNorm) !== -1 || rHay.indexOf(dq) !== -1;
+    });
     // duplicate detection: same 10-digit tail in more than one place
     var byTail = {};
     hits.forEach(function(r){
@@ -1869,12 +1884,18 @@ function getMasterWardSymbol(w) {
           if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1]) && idxBySerial[+parts[0] + "_" + (+parts[1])]){
             hits.push(idxBySerial[+parts[0] + "_" + (+parts[1])]);
           } else {
+            var memPhDig = (/^\+?[\d\s\-()]+$/.test(raw) ? raw.replace(/\D/g, "") : "");
+            var memPhNorm = memPhDig.length >= 7 ? ((memPhDig.length > 10 && memPhDig.indexOf("91") === 0) ? memPhDig.slice(-10) : (memPhDig.length === 11 && memPhDig.indexOf("0") === 0) ? memPhDig.slice(-10) : memPhDig) : "";
             for (var i = 0; i < IDX.length && hits.length < 25; i++){
               var rec = IDX[i];
               var hay = rec._q + " w" + rec.w + " " + rec.w;
-              var ok = true;
-              for (var t = 0; t < parts.length; t++){ if (hay.indexOf(parts[t]) === -1){ ok = false; break; } }
-              if (ok) hits.push(rec);
+              if (memPhNorm){
+                if (hay.indexOf(memPhNorm) !== -1) hits.push(rec);
+              } else {
+                var ok = true;
+                for (var t = 0; t < parts.length; t++){ if (hay.indexOf(parts[t]) === -1){ ok = false; break; } }
+                if (ok) hits.push(rec);
+              }
             }
           }
           if (!hits.length){ resBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;text-align:center">ఏ ఓటరు దొరకలేదు.</div>'; return; }

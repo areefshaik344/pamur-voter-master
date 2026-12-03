@@ -98,6 +98,7 @@ body{margin:0;font:14px/1.4 system-ui,"Noto Sans Telugu","Nirmala UI",sans-serif
 .cm-am{color:#c2410c;background:#fff7ed}
 .cm-h{color:#854d0e;background:#fefce8}
 .cm-c{color:#1d4ed8;background:#eff6ff}
+.cm-o{color:#78350f;background:#fef3c7}
 .cm-u{color:#64748b}
 
 .cward-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:10px}
@@ -605,6 +606,18 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 #cchipAM .n { color: #c2410c !important; }
 #cchipAM.on { background: #ea580c !important; color: #fff !important; border-color: #ea580c !important; }
 #cchipAM.on .n { color: #fff !important; }
+#cchipH { background: #fef9c3 !important; color: #854d0e !important; border-color: #fde047 !important; }
+#cchipH .n { color: #854d0e !important; }
+#cchipH.on { background: #ca8a04 !important; color: #fff !important; border-color: #ca8a04 !important; }
+#cchipH.on .n { color: #fff !important; }
+#cchipC { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
+#cchipC .n { color: #1d4ed8 !important; }
+#cchipC.on { background: #2563eb !important; color: #fff !important; border-color: #2563eb !important; }
+#cchipC.on .n { color: #fff !important; }
+#cchipO { background: #fef3c7 !important; color: #78350f !important; border-color: #fcd34d !important; }
+#cchipO .n { color: #78350f !important; }
+#cchipO.on { background: #b45309 !important; color: #fff !important; border-color: #b45309 !important; }
+#cchipO.on .n { color: #fff !important; }
 #cchipU { background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
 #cchipU .n { color: #475569 !important; }
 #cchipU.on { background: #475569 !important; color: #fff !important; border-color: #475569 !important; }
@@ -1206,7 +1219,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     "Tap a voter to jump to their ward, or tap Slip / Family.",
     "Finds the mobile numbers in the team book: numbers saved on THIS device, plus the shared book a team lead published. Tap the <b>Team</b> button, “Export shared phone book”, then publish the file so every phone can search all team numbers.<br>Green ring: same number saved in more than one place — check for duplicates.",
     "Cross-ward duplicate voter detection across all 18 booths: identifies potential double-registrations sharing identical Voter IDs or matching Name and Relative Name across different wards.",
-    "Constituency caste analytics across all 18 wards: view voter counts, percentage shares, and ranked booth distributions for Muslim, Arya Maratha, Hindu, Christian, and unassigned demographics.",
+    "Constituency caste analytics across all 18 wards: view voter counts, percentage shares, and ranked booth distributions for Muslim, Arya Maratha, Vysya, Reddy, Other, Hindu, Christian, and unassigned demographics.",
     "👨‍👩‍👧‍👦 సమైక్య కుటుంబాలు (Cross-Ward Families): వివిధ వార్డులలో ఉన్న ఒకే కుటుంబ సభ్యులను ఇక్కడ ఒకే కుటుంబంగా జత చేయవచ్చు. ప్రతి ఓటరుకు వారి వార్డు పోలింగ్ బూత్ వివరాలతో సమైక్య ఫ్యామిలీ స్లిప్పులు ప్రింట్ మరియు షేర్ చేసుకోవచ్చు."
   ];
   function loadIndex(){
@@ -1322,14 +1335,18 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     return live[String(r.s)] || (live[r.s] != null ? live[r.s] : "") || r.c || "";
   }
 
+  var STD_CASTES = { "Muslim":1, "Arya Maratha":1, "Vysya":1, "Reddy":1, "Hindu":1, "Christian":1 };
+  function isOtherCaste(e){ return !!e && !STD_CASTES[e]; }
+
   function casteCounts(){
     var c = { all:0, Muslim:0, "Arya Maratha":0, Vysya:0, Reddy:0, Hindu:0, Christian:0, Other:0, unassigned:0 };
     if (!IDX) return c;
     for (var i = 0; i < IDX.length; i++){
       var e = effCaste(IDX[i]);
-      if (e) c[e] = (c[e] || 0) + 1;
+      if (!e) c.unassigned++;
+      else if (STD_CASTES[e]) c[e] = (c[e] || 0) + 1;
+      else c.Other++;
     }
-    c.unassigned = IDX.length - (c.Muslim||0) - (c["Arya Maratha"]||0) - (c.Vysya||0) - (c.Reddy||0) - (c.Hindu||0) - (c.Christian||0) - (c.Other||0);
     c.all = IDX.length;
     return c;
   }
@@ -1376,7 +1393,8 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 
       for (var i = 0; i < IDX.length; i++){
         var rec = IDX[i];
-        if (casteFilter !== "all" && effCaste(rec) !== cfv) continue;
+        if (casteFilter === "Other"){ if (!isOtherCaste(effCaste(rec))) continue; }
+        else if (casteFilter !== "all" && effCaste(rec) !== cfv) continue;
         if (tks.length > 0){
           var ph = phoneBySerial[rec.w + "_" + rec.s] || rec._phone || "";
           var phDig = ph ? ph.replace(/\D/g, "") : "";
@@ -3343,10 +3361,13 @@ if ($("slipimgbtn")) {
       var rec = IDX[i];
       var w = rec.w;
       if (!matrix[w]) continue;
-      var c = effCaste(rec) || "unassigned";
+      var c = effCaste(rec);
       matrix[w].total++;
       totals.total++;
-      if (matrix[w][c] != null){
+      if (!c){
+        matrix[w].unassigned++;
+        totals.unassigned++;
+      } else if (STD_CASTES[c]){
         matrix[w][c]++;
         totals[c]++;
       } else {
@@ -3392,8 +3413,8 @@ if ($("slipimgbtn")) {
         '<div class="caste-kpi-sub">' + rPct + '% constituency share</div>' +
       '</div>' +
       (othSum > 0 ?
-        '<div class="caste-kpi-card" style="--kpi-c:#854d0e"><div class="caste-kpi-title">🟡 హిందూ / ఇతర</div><div class="caste-kpi-val">' + othSum.toLocaleString("en-IN") + '</div><div class="caste-kpi-sub">' + hPct + '% constituency share</div></div>' :
-        '<div class="caste-kpi-card" style="--kpi-c:#64748b"><div class="caste-kpi-title">⚪ గుర్తించనివి (Other)</div><div class="caste-kpi-val">' + totals.unassigned.toLocaleString("en-IN") + '</div><div class="caste-kpi-sub">' + uPct + '% constituency share</div></div>') +
+        '<div class="caste-kpi-card" style="--kpi-c:' + ((totals.Hindu + totals.Christian === 0) ? '#b45309' : '#854d0e') + '"><div class="caste-kpi-title">' + ((totals.Hindu + totals.Christian === 0) ? '🟤 ఇతర కులాలు (Other)' : '🟡 హిందూ / ఇతర') + '</div><div class="caste-kpi-val">' + othSum.toLocaleString("en-IN") + '</div><div class="caste-kpi-sub">' + hPct + '% constituency share</div></div>' :
+        '<div class="caste-kpi-card" style="--kpi-c:#64748b"><div class="caste-kpi-title">⚪ గుర్తించనివి (No caste)</div><div class="caste-kpi-val">' + totals.unassigned.toLocaleString("en-IN") + '</div><div class="caste-kpi-sub">' + uPct + '% constituency share</div></div>') +
       '<div class="caste-kpi-card" style="--kpi-c:#0284c7">' +
         '<div class="caste-kpi-title">👥 మొత్తం ఓటర్లు</div>' +
         '<div class="caste-kpi-val">' + totals.total.toLocaleString("en-IN") + '</div>' +
@@ -3413,6 +3434,7 @@ if ($("slipimgbtn")) {
       ["Reddy", "🔴 Reddy (" + totals.Reddy.toLocaleString("en-IN") + ")", totals.Reddy],
       ["Hindu", "🟡 Hindu (" + totals.Hindu.toLocaleString("en-IN") + ")", totals.Hindu],
       ["Christian", "🔵 Christian (" + totals.Christian.toLocaleString("en-IN") + ")", totals.Christian],
+      ["Other", "🟤 Other (" + totals.Other.toLocaleString("en-IN") + ")", totals.Other],
       ["unassigned", "⚪ Unassigned (" + totals.unassigned.toLocaleString("en-IN") + ")", totals.unassigned]
     ].filter(function(p){ return p[0] === "all" || p[2] > 0 || curCasteTab === p[0]; });
 
@@ -3476,7 +3498,7 @@ if ($("slipimgbtn")) {
           '<td style="color:#b91c1c;font-weight:700;font-size:11.5px">' + rP + '</td>' +
           '<td><span class="cm-val cm-h" data-w="' + w + '" data-c="Hindu">' + d.Hindu + '</span></td>' +
           '<td><span class="cm-val cm-c" data-w="' + w + '" data-c="Christian">' + d.Christian + '</span></td>' +
-          '<td>' + d.Other + '</td>' +
+          '<td><span class="cm-val cm-o" data-w="' + w + '" data-c="Other">' + d.Other + '</span></td>' +
           '<td><span class="cm-val cm-u" data-w="' + w + '" data-c="unassigned">' + d.unassigned + '</span></td>';
         tbody.appendChild(tr);
       });
@@ -3501,7 +3523,7 @@ if ($("slipimgbtn")) {
         '<td style="color:#b91c1c;font-weight:800;font-size:12px">' + totRPct + '</td>' +
         '<td><span class="cm-val cm-h" data-c="Hindu">' + totals.Hindu.toLocaleString("en-IN") + '</span></td>' +
         '<td><span class="cm-val cm-c" data-c="Christian">' + totals.Christian.toLocaleString("en-IN") + '</span></td>' +
-        '<td>' + totals.Other + '</td>' +
+        '<td><span class="cm-val cm-o" data-c="Other">' + totals.Other.toLocaleString("en-IN") + '</span></td>' +
         '<td><span class="cm-val cm-u" data-c="unassigned">' + totals.unassigned.toLocaleString("en-IN") + '</span></td>';
       tbody.appendChild(totTr);
 
@@ -3524,9 +3546,9 @@ if ($("slipimgbtn")) {
     } else {
       // Individual Caste Deep-Dive Ranked Grid
       var cf = curCasteTab;
-      var cColor = (cf === "Muslim") ? "#15803d" : (cf === "Arya Maratha") ? "#c2410c" : (cf === "Vysya") ? "#7e22ce" : (cf === "Reddy") ? "#b91c1c" : (cf === "Hindu") ? "#854d0e" : (cf === "Christian") ? "#1d4ed8" : "#64748b";
-      var cBg = (cf === "Muslim") ? "#f0fdf4" : (cf === "Arya Maratha") ? "#fff7ed" : (cf === "Vysya") ? "#f3e8ff" : (cf === "Reddy") ? "#fee2e2" : (cf === "Hindu") ? "#fefce8" : (cf === "Christian") ? "#eff6ff" : "#f1f5f9";
-      var cBarColor = (cf === "Muslim") ? "#16a34a" : (cf === "Arya Maratha") ? "#ea580c" : (cf === "Vysya") ? "#9333ea" : (cf === "Reddy") ? "#dc2626" : (cf === "Hindu") ? "#ca8a04" : (cf === "Christian") ? "#2563eb" : "#64748b";
+      var cColor = (cf === "Muslim") ? "#15803d" : (cf === "Arya Maratha") ? "#c2410c" : (cf === "Vysya") ? "#7e22ce" : (cf === "Reddy") ? "#b91c1c" : (cf === "Hindu") ? "#854d0e" : (cf === "Christian") ? "#1d4ed8" : (cf === "Other") ? "#78350f" : "#64748b";
+      var cBg = (cf === "Muslim") ? "#f0fdf4" : (cf === "Arya Maratha") ? "#fff7ed" : (cf === "Vysya") ? "#f3e8ff" : (cf === "Reddy") ? "#fee2e2" : (cf === "Hindu") ? "#fefce8" : (cf === "Christian") ? "#eff6ff" : (cf === "Other") ? "#fef3c7" : "#f1f5f9";
+      var cBarColor = (cf === "Muslim") ? "#16a34a" : (cf === "Arya Maratha") ? "#ea580c" : (cf === "Vysya") ? "#9333ea" : (cf === "Reddy") ? "#dc2626" : (cf === "Hindu") ? "#ca8a04" : (cf === "Christian") ? "#2563eb" : (cf === "Other") ? "#b45309" : "#64748b";
 
       var sortedWards = WARDS.slice().sort(function(a,b){
         return (matrix[b][cf] || 0) - (matrix[a][cf] || 0) || a - b;

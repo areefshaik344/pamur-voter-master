@@ -660,7 +660,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 </head>
 <body>
 
-<!-- master gate (password = vote344, same as every ward) -->
+<!-- master gate (password = vote777, same as every ward) -->
 <div id="gate">
   <div class="gcard">
     <div class="glogo">YSRCP</div>
@@ -3257,7 +3257,7 @@ if ($("slipimgbtn")) {
     var last = null; try{ last = sessionStorage.getItem("pamurMasterLastWard"); }catch(e){}
     if (pendingJump == null && WARDS.indexOf(+last) > -1 && !new URLSearchParams(location.search).get("w")) select(+last);
   }
-  var PW = "vote344";
+  var PW = "vote777";
   function mgOpen(){
     var v = norm($("mgpin").value) || gateLast;
     if (v === PW){
